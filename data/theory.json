@@ -1,0 +1,89 @@
+[
+  {
+    "chapterId": "10-2",
+    "grade": 10,
+    "chapterName": "Động học",
+    "summary": "Nghiên cứu chuyển động cơ học (quãng đường, độ dịch chuyển, vận tốc, gia tốc) mà chưa xét đến nguyên nhân gây ra chuyển động.",
+    "formulas": [
+      {
+        "name": "Vận tốc tức thời và trung bình",
+        "latex": "v_{\\text{tb}} = \\frac{s}{t}, \\quad v = \\frac{d}{t} \\text{ (độ dịch chuyển } d\\text{)}"
+      },
+      {
+        "name": "Chuyển động thẳng biến đổi đều",
+        "latex": "v = v_0 + at, \\quad d = v_0 t + \\frac{1}{2}at^2, \\quad v^2 - v_0^2 = 2ad"
+      },
+      {
+        "name": "Sự rơi tự do (thả không vận tốc đầu)",
+        "latex": "v = gt, \\quad h = \\frac{1}{2}gt^2, \\quad v = \\sqrt{2gh}"
+      },
+      {
+        "name": "Chuyển động ném ngang từ độ cao h",
+        "latex": "x = v_0 t, \\quad y = \\frac{1}{2}gt^2, \\quad L = v_0\\sqrt{\\frac{2h}{g}}"
+      }
+    ],
+    "traps": [
+      "Nhầm giữa quãng đường $s$ (luôn dương) và độ dịch chuyển $d$ (đại lượng vectơ, có thể âm hoặc bằng $0$ khi vật quay về chỗ cũ).",
+      "Quên đổi đơn vị vận tốc: $1\\text{ m/s} = 3{,}6\\text{ km/h}$ (chia $3{,}6$ khi đổi từ $\\text{km/h} \\to \\text{m/s}$).",
+      "Trong chuyển động chậm dần đều, tích $\\vec{a} \\cdot \\vec{v} < 0$ (tức $a$ và $v_0$ trái dấu), không phải lúc nào $a < 0$ cũng là chậm dần đều nếu vật chuyển động ngược chiều dương."
+    ]
+  },
+  {
+    "chapterId": "11-1",
+    "grade": 11,
+    "chapterName": "Dao động",
+    "summary": "Hệ thống các đại lượng đặc trưng của dao động điều hòa, mối liên hệ pha giữa li độ, vận tốc, gia tốc và bảo toàn cơ năng.",
+    "formulas": [
+      {
+        "name": "Phương trình li độ, vận tốc, gia tốc",
+        "latex": "x = A\\cos(\\omega t + \\varphi), \\quad v = -\\omega A\\sin(\\omega t + \\varphi), \\quad a = -\\omega^2 x"
+      },
+      {
+        "name": "Hệ thức độc lập theo thời gian",
+        "latex": "\\left(\\frac{x}{A}\\right)^2 + \\left(\\frac{v}{\\omega A}\\right)^2 = 1 \\iff A^2 = x^2 + \\frac{v^2}{\\omega^2}"
+      },
+      {
+        "name": "Tần số góc con lắc lò xo & con lắc đơn",
+        "latex": "\\omega_{\\text{lò xo}} = \\sqrt{\\frac{k}{m}}, \\quad \\omega_{\\text{đơn}} = \\sqrt{\\frac{g}{\\ell}}"
+      },
+      {
+        "name": "Cơ năng dao động điều hòa",
+        "latex": "W = W_\\text{đ} + W_\\text{t} = \\frac{1}{2}m\\omega^2 A^2 = \\frac{1}{2}kA^2"
+      }
+    ],
+    "traps": [
+      "Nhầm pha: vận tốc $v$ sớm pha $\\frac{\\pi}{2}$ so với $x$; gia tốc $a$ ngược pha ($\\pi$) so với $x$ và luôn hướng về vị trí cân bằng.",
+      "Nhầm tần số góc $\\omega = 2\\pi f = \\frac{2\\pi}{T}$ với tần số $f$ khi đọc phương trình dạng $\\cos(4\\pi t)$.",
+      "Trong 1 chu kì $T$, động năng và thế năng biến thiên tuần hoàn với chu kì $T/2$ (tần số $2f$), không phải $T$."
+    ]
+  },
+  {
+    "chapterId": "12-1",
+    "grade": 12,
+    "chapterName": "Vật lí nhiệt",
+    "summary": "Cấu trúc chất, nội năng, Định luật I nhiệt động lực học và các hằng số nhiệt dung riêng, nhiệt chuyển thể theo chương trình GDPT 2018.",
+    "formulas": [
+      {
+        "name": "Định luật I nhiệt động lực học (quy ước dấu GDPT 2018)",
+        "latex": "\\Delta U = A + Q"
+      },
+      {
+        "name": "Nhiệt lượng thu vào / tỏa ra khi đổi nhiệt độ",
+        "latex": "Q = mc\\Delta T"
+      },
+      {
+        "name": "Nhiệt nóng chảy riêng & Nhiệt hóa hơi riêng",
+        "latex": "Q = \\lambda m, \\quad Q = L m"
+      },
+      {
+        "name": "Độ biến thiên nhiệt độ giữa thang Celsius và Kelvin",
+        "latex": "T(\\text{K}) = t(^\\circ\\text{C}) + 273, \\quad \\Delta T(\\text{K}) = \\Delta t(^\\circ\\text{C})"
+      }
+    ],
+    "traps": [
+      "Quy ước dấu trong $\\Delta U = A + Q$: $Q > 0$ (nhận nhiệt), $Q < 0$ (truyền nhiệt); $A > 0$ (nhận công), $A < 0$ (thực hiện công). Rất dễ nhầm dấu của $A$ khi khí giãn nở.",
+      "Trong giai đoạn chất đang chuyển thể (nóng chảy hoặc sôi ở áp suất không đổi), nhiệt độ $T$ giữ nguyên không đổi dù vẫn tiếp tục cấp nhiệt.",
+      "Đổi sai đơn vị khối lượng khi dùng nhiệt dung riêng $c$ (J/kg·K) hoặc nhiệt nóng chảy riêng $\\lambda$ (J/kg) từ gam sang kilôgam."
+    ]
+  }
+]

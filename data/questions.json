@@ -1,0 +1,154 @@
+[
+  {
+    "id": "q10-pt-01",
+    "grade": 10,
+    "chapterId": "10-2",
+    "chapterName": "Động học",
+    "level": "Phổ thông",
+    "type": "Trắc nghiệm",
+    "province": "Toàn quốc",
+    "question": "Một ô tô đang chuyển động thẳng đều với tốc độ $v_0 = 72\\text{ km/h}$ thì hãm phanh, chuyển động thẳng chậm dần đều với gia tốc có độ lớn $a = 4\\text{ m/s}^2$. Quãng đường ô tô đi được kể từ lúc hãm phanh đến khi dừng hẳn là bao nhiêu?",
+    "options": {
+      "A": "$25\\text{ m}$",
+      "B": "$50\\text{ m}$",
+      "C": "$100\\text{ m}$",
+      "D": "$648\\text{ m}$"
+    },
+    "correctAnswer": "B",
+    "steps": [
+      "Bước 1: Đổi đơn vị tốc độ ban đầu sang hệ SI: $v_0 = 72\\text{ km/h} = \\frac{72}{3{,}6} = 20\\text{ m/s}$.",
+      "Bước 2: Chọn chiều dương là chiều chuyển động của ô tô. Vì xe chuyển động chậm dần đều nên $a = -4\\text{ m/s}^2$; khi dừng hẳn thì $v = 0$.",
+      "Bước 3: Áp dụng công thức liên hệ giữa vận tốc, gia tốc và độ dịch chuyển: $v^2 - v_0^2 = 2as \\Rightarrow s = \\frac{0^2 - 20^2}{2 \\cdot (-4)} = \\frac{-400}{-8} = 50\\text{ m}$."
+    ],
+    "trap": "Rất hay quên đổi $72\\text{ km/h}$ sang $20\\text{ m/s}$ (dẫn đến đáp án nhiễu $648\\text{ m}$), hoặc quên dấu âm của gia tốc khi chậm dần đều."
+  },
+  {
+    "id": "q11-pt-01",
+    "grade": 11,
+    "chapterId": "11-1",
+    "chapterName": "Dao động",
+    "level": "Phổ thông",
+    "type": "Trắc nghiệm",
+    "province": "Toàn quốc",
+    "question": "Một chất điểm dao động điều hòa với phương trình li độ $x = 6\\cos\\left(4\\pi t + \\frac{\\pi}{3}\\right)\\text{ (cm)}$ (với $t$ tính bằng giây). Tốc độ cực đại và gia tốc cực đại của chất điểm lần lượt là:",
+    "options": {
+      "A": "$24\\pi\\text{ cm/s}$ và $96\\pi^2\\text{ cm/s}^2$",
+      "B": "$24\\text{ cm/s}$ và $96\\text{ cm/s}^2$",
+      "C": "$12\\pi\\text{ cm/s}$ và $48\\pi^2\\text{ cm/s}^2$",
+      "D": "$6\\pi\\text{ cm/s}$ và $24\\pi^2\\text{ cm/s}^2$"
+    },
+    "correctAnswer": "A",
+    "steps": [
+      "Bước 1: Đọc các thông số từ phương trình $x = A\\cos(\\omega t + \\varphi)$: biên độ $A = 6\\text{ cm}$ và tần số góc $\\omega = 4\\pi\\text{ rad/s}$.",
+      "Bước 2: Tính tốc độ cực đại: $v_{\\max} = \\omega A = 4\\pi \\cdot 6 = 24\\pi\\text{ cm/s}$.",
+      "Bước 3: Tính gia tốc cực đại: $a_{\\max} = \\omega^2 A = (4\\pi)^2 \\cdot 6 = 16\\pi^2 \\cdot 6 = 96\\pi^2\\text{ cm/s}^2$."
+    ],
+    "trap": "Hay nhầm hệ số đứng trước $t$ là tần số $f$ thay vì $\\omega = 4\\pi$, hoặc quên bình phương $\\pi$ khi tính $\\omega^2 A$."
+  },
+  {
+    "id": "q12-pt-01",
+    "grade": 12,
+    "chapterId": "12-1",
+    "chapterName": "Vật lí nhiệt",
+    "level": "Phổ thông",
+    "type": "Trắc nghiệm",
+    "province": "Toàn quốc",
+    "question": "Người ta truyền cho một lượng khí trong xilanh nhiệt lượng $150\\text{ J}$. Khí nở ra và thực hiện một công có độ lớn $90\\text{ J}$ đẩy pit-tông đi lên. Theo quy ước dấu của Định luật I nhiệt động lực học ($\\Delta U = A + Q$), độ biến thiên nội năng $\\Delta U$ của lượng khí bằng:",
+    "options": {
+      "A": "$-240\\text{ J}$",
+      "B": "$+60\\text{ J}$",
+      "C": "$+240\\text{ J}$",
+      "D": "$-60\\text{ J}$"
+    },
+    "correctAnswer": "B",
+    "steps": [
+      "Bước 1: Xác định dấu của nhiệt lượng: khí nhận nhiệt nên $Q = +150\\text{ J}$.",
+      "Bước 2: Xác định dấu của công: khí nở ra thực hiện công lên môi trường ngoài nên $A = -90\\text{ J}$.",
+      "Bước 3: Áp dụng Định luật I nhiệt động lực học: $\\Delta U = A + Q = -90 + 150 = +60\\text{ J}$ (nội năng tăng thêm $60\\text{ J}$)."
+    ],
+    "trap": "Trong công thức $\\Delta U = A + Q$ của chương trình GDPT 2018, $A$ là công mà hệ nhận được; do đó khi hệ sinh công (nở ra đẩy pit-tông) thì $A < 0$, tránh nhầm sang $A = +90\\text{ J}$."
+  },
+  {
+    "id": "q10-hsg-01",
+    "grade": 10,
+    "chapterId": "10-4",
+    "chapterName": "Năng lượng, công, công suất",
+    "level": "HSG Thành phố",
+    "type": "Tự luận",
+    "province": "Mẫu tham khảo A",
+    "question": "Một vật nhỏ khối lượng $m$ đặt tại đỉnh của một bán cầu nhẵn bán kính $R$ cố định trên mặt sàn ngang. Truyền cho vật một vận tốc ban đầu $v_0$ theo phương ngang (tiếp tuyến với đỉnh bán cầu). Bỏ qua mọi ma sát và lực cản không khí, gia tốc trọng trường là $g$.\na) Tìm điều kiện của $v_0$ để vật rời khỏi mặt bán cầu ngay tại đỉnh.\nb) Khi $v_0 = \\sqrt{\\frac{gR}{2}}$, xác định góc $\\alpha$ (hợp bởi bán kính nối tâm bán cầu với vật và phương thẳng đứng) tại vị trí vật bắt đầu rời khỏi mặt bán cầu, và tính tốc độ của vật ngay tại vị trí đó.",
+    "hints": [
+      "Chiếu phương trình định luật II Newton lên phương hướng tâm (hướng vào tâm bán cầu) tại vị trí góc $\\alpha$.",
+      "Điều kiện vật bắt đầu rời khỏi mặt tựa là phản lực $N = 0$ (hoặc $N \\le 0$ ngay tại đỉnh).",
+      "Kết hợp định luật bảo toàn cơ năng từ đỉnh đến vị trí góc $\\alpha$."
+    ],
+    "steps": [
+      "Bước 1 (Phương trình hướng tâm): Tại vị trí bán kính hợp với phương thẳng đứng góc $\\alpha$, các lực tác dụng lên vật gồm trọng lực $P = mg$ và phản lực pháp tuyến $N$ hướng ra ngoài. Chiếu lên phương hướng tâm (vào tâm): $$mg\\cos\\alpha - N = \\frac{mv^2}{R} \\Rightarrow N = mg\\cos\\alpha - \\frac{mv^2}{R}$$",
+      "Bước 2 (Câu a — Điều kiện rời ngay tại đỉnh): Tại đỉnh bán cầu ($\\alpha = 0$, $v = v_0$), để vật rời khỏi bán cầu ngay lập tức thì $N_0 \\le 0$: $$mg - \\frac{mv_0^2}{R} \\le 0 \\Rightarrow v_0 \\ge \\sqrt{gR}$$",
+      "Bước 3 (Câu b — Bảo toàn cơ năng): Vì $v_0 = \\sqrt{\\frac{gR}{2}} < \\sqrt{gR}$ nên vật trượt trên mặt cầu đến góc $\\alpha$ rồi mới rời. Chọn mốc thế năng tại tâm bán cầu, bảo toàn cơ năng từ đỉnh đến vị trí góc $\\alpha$: $$mgR + \\frac{1}{2}mv_0^2 = mgR\\cos\\alpha + \\frac{1}{2}mv^2$$ Thay $v_0^2 = \\frac{gR}{2}$ rút ra: $$v^2 = \\frac{5}{2}gR - 2gR\\cos\\alpha$$",
+      "Bước 4 (Tìm góc $\\alpha$ và tốc độ khi rời): Khi vật bắt đầu rời mặt bán cầu, $N = 0 \\Rightarrow v^2 = gR\\cos\\alpha$. Cho hai biểu thức của $v^2$ bằng nhau: $$gR\\cos\\alpha = \\frac{5}{2}gR - 2gR\\cos\\alpha \\Rightarrow 3\\cos\\alpha = \\frac{5}{2} \\Rightarrow \\cos\\alpha = \\frac{5}{6}$$ Suy ra $\\alpha = \\arccos\\left(\\frac{5}{6}\\right) \\approx 33{,}56^\\circ$ và tốc độ khi rời là: $$v = \\sqrt{gR\\cos\\alpha} = \\sqrt{\\frac{5}{6}gR}$$"
+    ],
+    "rubric": [
+      "Viết đúng phương trình định luật II Newton theo phương hướng tâm: 0,5 điểm.",
+      "Tìm đúng điều kiện rời ngay tại đỉnh $v_0 \\ge \\sqrt{gR}$: 0,5 điểm.",
+      "Áp dụng đúng định luật bảo toàn cơ năng khi $v_0 = \\sqrt{gR/2}$: 0,5 điểm.",
+      "Giải đúng $\\cos\\alpha = 5/6$ ($\\alpha \\approx 33{,}56^\\circ$) và $v = \\sqrt{\\frac{5}{6}gR}$: 0,5 điểm."
+    ],
+    "trap": "Cần kiểm tra điều kiện biên $v_0 < \\sqrt{gR}$ trước khi dùng bảo toàn cơ năng trên mặt cầu; nếu quên điều kiện $N = 0$ hoặc nhầm dấu chiều hướng tâm sẽ sai hệ thức $v^2 = gR\\cos\\alpha$."
+  },
+  {
+    "id": "q11-hsg-01",
+    "grade": 11,
+    "chapterId": "11-4",
+    "chapterName": "Dòng điện. Mạch điện",
+    "level": "HSG Thành phố",
+    "type": "Tự luận",
+    "province": "Mẫu tham khảo B",
+    "question": "Cho mạch điện gồm nguồn điện có suất điện động $E = 12\\text{ V}$, điện trở trong $r = 2\\,\\Omega$ mắc với mạch ngoài gồm điện trở $R_1 = 6\\,\\Omega$ mắc song song với biến trở $R_x$ ($R_x > 0$).\na) Tìm giá trị của $R_x$ để công suất tiêu thụ trên toàn mạch ngoài đạt cực đại. Tính giá trị cực đại đó.\nb) Tìm giá trị của $R_x$ để công suất tiêu thụ trên riêng biến trở $R_x$ đạt cực đại. Tính giá trị cực đại đó.",
+    "hints": [
+      "Ở câu a, biểu diễn điện trở tương đương mạch ngoài $R_N = \\frac{R_1 R_x}{R_1 + R_x}$ và nhớ kiểm tra miền giá trị khả dĩ của $R_N$.",
+      "Ở câu b, viết $P_x = \\frac{U_{AB}^2}{R_x}$ theo $R_x$ rồi áp dụng bất đẳng thức Cauchy (AM-GM), hoặc quy về nguồn tương đương (Thevenin)."
+    ],
+    "steps": [
+      "Bước 1 (Câu a — Công suất toàn mạch ngoài): Điện trở tương đương mạch ngoài là $R_N = \\frac{R_1 R_x}{R_1 + R_x} = \\frac{6R_x}{6 + R_x}$. Khi $R_x \\in (0; +\\infty)$ thì $R_N \\in (0; 6\\,\\Omega)$.",
+      "Bước 2: Công suất mạch ngoài là $P_N = I^2 R_N = \\frac{E^2 R_N}{(R_N + r)^2} = \\frac{E^2}{\\left(\\sqrt{R_N} + \\frac{r}{\\sqrt{R_N}}\\right)^2}$. Theo bất đẳng thức Cauchy, $P_N$ đạt cực đại khi $R_N = r = 2\\,\\Omega$ (thỏa mãn miền $(0; 6\\,\\Omega)$). Khi đó: $$\\frac{6R_x}{6 + R_x} = 2 \\Rightarrow 6R_x = 12 + 2R_x \\Rightarrow R_x = 3\\,\\Omega$$ Công suất cực đại toàn mạch ngoài: $$P_{N,\\max} = \\frac{E^2}{4r} = \\frac{12^2}{4 \\cdot 2} = 18\\text{ W}$$",
+      "Bước 3 (Câu b — Công suất trên riêng $R_x$): Cường độ dòng điện mạch chính là $I = \\frac{E}{r + R_N} = \\frac{12(6 + R_x)}{2(6 + R_x) + 6R_x} = \\frac{12(6 + R_x)}{12 + 8R_x} = \\frac{3(6 + R_x)}{3 + 2R_x}$. Hiệu điện thế hai đầu mạch ngoài: $$U = I \\cdot R_N = \\frac{3(6 + R_x)}{3 + 2R_x} \\cdot \\frac{6R_x}{6 + R_x} = \\frac{18R_x}{3 + 2R_x}$$",
+      "Bước 4: Công suất trên biến trở $R_x$ là: $$P_x = \\frac{U^2}{R_x} = \\frac{324 R_x}{(3 + 2R_x)^2} = \\frac{324}{\\left(\\frac{3}{\\sqrt{R_x}} + 2\\sqrt{R_x}\\right)^2}$$ Áp dụng bất đẳng thức Cauchy, dấu bằng xảy ra khi $\\frac{3}{\\sqrt{R_x}} = 2\\sqrt{R_x} \\Rightarrow R_x = 1{,}5\\,\\Omega$. Khi đó: $$P_{x,\\max} = \\frac{324}{4 \\cdot 3 \\cdot 2} = 13{,}5\\text{ W}$$"
+    ],
+    "rubric": [
+      "Biểu diễn đúng $R_N$ và nêu điều kiện tồn tại giá trị $R_N = r$: 0,5 điểm.",
+      "Tính đúng ở câu a: $R_x = 3\\,\\Omega$ và $P_{N,\\max} = 18\\text{ W}$: 0,5 điểm.",
+      "Thiết lập đúng biểu thức $P_x$ theo $R_x$ (hoặc biến đổi nguồn tương đương đúng): 0,5 điểm.",
+      "Tìm đúng ở câu b: $R_x = 1{,}5\\,\\Omega$ và $P_{x,\\max} = 13{,}5\\text{ W}$: 0,5 điểm."
+    ],
+    "trap": "Hay nhầm hai cực trị với nhau (cho rằng $P_x$ cũng cực đại khi $R_N = r$), hoặc quên kiểm tra xem $R_N = r$ có nằm trong khoảng $(0; R_1)$ hay không."
+  },
+  {
+    "id": "q12-hsg-01",
+    "grade": 12,
+    "chapterId": "12-2",
+    "chapterName": "Khí lí tưởng",
+    "level": "HSG Thành phố",
+    "type": "Tự luận",
+    "province": "Mẫu tham khảo C",
+    "question": "Một xilanh hình trụ đặt thẳng đứng, tiết diện $S = 20\\text{ cm}^2$, bên trong có một pit-tông nhẹ (khối lượng không đáng kể) trượt không ma sát. Phía dưới pit-tông chứa một lượng khí lí tưởng đơn nguyên tử ở nhiệt độ $T_1 = 300\\text{ K}$, chiếm thể tích $V_1 = 1{,}2\\text{ lít}$. Áp suất khí quyển bên ngoài là $p_0 = 10^5\\text{ Pa}$, lấy $g = 10\\text{ m/s}^2$.\na) Đặt nhẹ nhàng lên pit-tông một vật khối lượng $m = 4\\text{ kg}$ và giữ nhiệt độ khí không đổi bằng $T_1$. Tính độ dịch chuyển của pit-tông khi hệ đạt cân bằng mới.\nb) Sau đó, nung nóng chậm lượng khí lên đến nhiệt độ $T_2 = 450\\text{ K}$ (vẫn giữ vật $m$ trên pit-tông). Tính công do khí thực hiện và nhiệt lượng đã truyền cho khí trong quá trình nung nóng này (biết nội năng của $n$ mol khí lí tưởng đơn nguyên tử là $U = \\frac{3}{2}nRT$).",
+    "hints": [
+      "Đổi đơn vị thống nhất sang hệ SI: $S = 2 \\cdot 10^{-3}\\text{ m}^2$, $1\\text{ lít} = 10^{-3}\\text{ m}^3$.",
+      "Quá trình ở câu a là đẳng nhiệt (định luật Boyle); quá trình ở câu b là đẳng áp (định luật Charles).",
+      "Tính công đẳng áp $A' = p_2\\Delta V$ và độ biến thiên nội năng $\\Delta U = \\frac{3}{2}p_2\\Delta V$."
+    ],
+    "steps": [
+      "Bước 1 (Đổi đơn vị & Trạng thái 1): $S = 20\\text{ cm}^2 = 2 \\cdot 10^{-3}\\text{ m}^2$; $V_1 = 1{,}2\\text{ lít} = 1{,}2 \\cdot 10^{-3}\\text{ m}^3$. Chiều cao cột khí ban đầu: $h_1 = \\frac{V_1}{S} = \\frac{1{,}2 \\cdot 10^{-3}}{2 \\cdot 10^{-3}} = 0{,}6\\text{ m} = 60\\text{ cm}$. Vì pit-tông nhẹ nên $p_1 = p_0 = 10^5\\text{ Pa}$.",
+      "Bước 2 (Câu a — Quá trình đẳng nhiệt): Khi đặt thêm vật $m = 4\\text{ kg}$, áp suất khí ở trạng thái cân bằng mới là: $$p_2 = p_0 + \\frac{mg}{S} = 10^5 + \\frac{4 \\cdot 10}{2 \\cdot 10^{-3}} = 1{,}2 \\cdot 10^5\\text{ Pa}$$ Áp dụng định luật Boyle ($T_1$ không đổi): $$p_1 V_1 = p_2 V_2 \\Rightarrow V_2 = V_1 \\frac{p_1}{p_2} = 1{,}2 \\cdot \\frac{10^5}{1{,}2 \\cdot 10^5} = 1{,}0\\text{ lít} = 1{,}0 \\cdot 10^{-3}\\text{ m}^3$$ Chiều cao cột khí mới: $h_2 = \\frac{V_2}{S} = 0{,}5\\text{ m} = 50\\text{ cm}$. Vậy pit-tông dịch chuyển xuống dưới một đoạn $\\Delta h = h_1 - h_2 = 10\\text{ cm}$.",
+      "Bước 3 (Câu b — Quá trình đẳng áp): Khi nung nóng chậm mà giữ nguyên vật $m$, áp suất khí không đổi bằng $p_2 = 1{,}2 \\cdot 10^5\\text{ Pa}$. Áp dụng định luật Charles: $$\\frac{V_2}{T_1} = \\frac{V_3}{T_2} \\Rightarrow V_3 = V_2 \\frac{T_2}{T_1} = 1{,}0 \\cdot \\frac{450}{300} = 1{,}5\\text{ lít} = 1{,}5 \\cdot 10^{-3}\\text{ m}^3$$",
+      "Bước 4 (Tính công và nhiệt lượng): Công do khí thực hiện (khí giãn nở): $$A' = p_2 (V_3 - V_2) = 1{,}2 \\cdot 10^5 \\cdot (1{,}5 - 1{,}0) \\cdot 10^{-3} = 60\\text{ J}$$ (Theo quy ước $\\Delta U = A + Q$ thì $A = -60\\text{ J}$). Độ biến thiên nội năng của khí: $$\\Delta U = \\frac{3}{2}nR(T_2 - T_1) = \\frac{3}{2}p_2(V_3 - V_2) = \\frac{3}{2} \\cdot 60 = 90\\text{ J}$$ Nhiệt lượng truyền cho khí: $$Q = \\Delta U - A = 90 - (-60) = 150\\text{ J}$$"
+    ],
+    "rubric": [
+      "Tính đúng áp suất $p_2 = 1{,}2 \\cdot 10^5\\text{ Pa}$ và đổi đơn vị chính xác: 0,5 điểm.",
+      "Tìm đúng $V_2 = 1{,}0\\text{ lít}$ và kết luận pit-tông đi xuống $10\\text{ cm}$: 0,5 điểm.",
+      "Tính đúng thể tích $V_3 = 1{,}5\\text{ lít}$ và công do khí thực hiện $A' = 60\\text{ J}$: 0,5 điểm.",
+      "Tính đúng $\\Delta U = 90\\text{ J}$ và nhiệt lượng truyền cho khí $Q = 150\\text{ J}$: 0,5 điểm."
+    ],
+    "trap": "Lỗi phổ biến nhất là quên cộng áp suất khí quyển $p_0$ khi tính $p_2$, hoặc nhầm đơn vị $\\text{cm}^2 \\to \\text{m}^2$ ($1\\text{ cm}^2 = 10^{-4}\\text{ m}^2$) và $\\text{lít} \\to \\text{m}^3$ ($1\\text{ lít} = 10^{-3}\\text{ m}^3$)."
+  }
+]
