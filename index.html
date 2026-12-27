@@ -7,7 +7,7 @@
   <title>Học Lý GDPT 2018</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E3A5F' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='2.4'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(30 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(-30 12 12)'/%3E%3C/svg%3E" />
 
-  <!-- Be Vietnam Pro (tối ưu dấu tiếng Việt) -->
+  <!-- Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -33,35 +33,111 @@
         <h1 class="brand-title">Học Lý</h1>
       </div>
 
+      <!-- 3 tab theo đúng thứ tự học: Trang chủ → Lý thuyết → Luyện tập -->
       <nav class="main-nav" aria-label="Điều hướng chính">
         <div class="nav-indicator" id="nav-indicator" aria-hidden="true"></div>
-        <button type="button" class="nav-btn is-active" data-tab="practice" id="nav-practice">
-          Luyện đề
-        </button>
-        <button type="button" class="nav-btn" data-tab="theory" id="nav-theory">
-          Lý thuyết
-        </button>
-        <button type="button" class="nav-btn" data-tab="import" id="nav-import">
-          Nạp đề
-        </button>
+        <button type="button" class="nav-btn is-active" data-tab="home" id="nav-home" data-i18n="navHome">Trang chủ</button>
+        <button type="button" class="nav-btn" data-tab="theory" id="nav-theory" data-i18n="navTheory">Lý thuyết</button>
+        <button type="button" class="nav-btn" data-tab="practice" id="nav-practice" data-i18n="navPractice">Luyện tập</button>
       </nav>
 
-      <button type="button" class="icon-btn" id="btn-theme-toggle" aria-label="Đổi giao diện Sáng / Tối" title="Sáng / Tối">
-        <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      <button type="button" class="icon-btn" id="btn-open-settings" aria-label="Cài đặt" title="Cài đặt" aria-controls="settings-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
   </header>
 
   <main class="container main-content">
-    <!-- TAB 1: LUYỆN ĐỀ -->
-    <section id="tab-practice" class="tab-panel is-active" aria-labelledby="nav-practice">
-      <!-- Thanh điều khiển gọn 1 hàng (đóng/mở được trên cả máy tính và điện thoại) -->
+    <!-- TAB 1: TRANG CHỦ -->
+    <section id="tab-home" class="tab-panel" aria-labelledby="nav-home">
+      <div class="home-grid-top">
+        <!-- Tiếp tục học & Khởi động nhanh -->
+        <div class="card">
+          <div class="home-greeting" id="home-greeting">Chào mừng quay lại</div>
+          <div class="stats-row">
+            <div class="stat-item">
+              <div class="stat-value" id="stat-graded">0</div>
+              <div class="stat-label" data-i18n="statGraded">Đã chấm</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="stat-review">0</div>
+              <div class="stat-label" data-i18n="statReview">Cần ôn lại</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value" id="stat-streak">0</div>
+              <div class="stat-label" data-i18n="statStreak">Ngày liên tiếp</div>
+            </div>
+          </div>
+
+          <div class="quick-links">
+            <button type="button" class="btn btn-primary btn-sm" id="quick-lesson" data-i18n="quickLesson">Ôn tập bài học</button>
+            <button type="button" class="btn btn-surface btn-sm" id="quick-exam" data-i18n="quickExam">Giữa kì / Cuối kì</button>
+            <button type="button" class="btn btn-surface btn-sm" id="quick-hsg" data-i18n="quickHsg">Luyện HSG</button>
+          </div>
+        </div>
+
+        <!-- Câu hỏi hôm nay -->
+        <div class="card" id="daily-question-card">
+          <div class="card-kicker" data-i18n="dailyTitle">Câu hỏi hôm nay</div>
+          <div class="daily-meta" id="daily-meta"></div>
+          <div class="daily-excerpt" id="daily-excerpt">Đang tải...</div>
+          <button type="button" class="btn btn-surface btn-sm" id="btn-do-daily" data-i18n="dailyBtn">Làm ngay →</button>
+        </div>
+      </div>
+
+      <!-- Vật lý đời sống & Bài đọc -->
+      <div class="home-articles-section">
+        <div class="articles-head">
+          <h2 class="section-heading" data-i18n="articlesHeading">Vật lý đời sống &amp; Bài đọc</h2>
+          <div class="topic-pills" id="article-topic-pills" role="group" aria-label="Lọc chủ đề bài đọc">
+            <button type="button" class="mode-pill is-active" data-article-topic="all">Tất cả</button>
+            <button type="button" class="mode-pill" data-article-topic="Cơ học">Cơ học</button>
+            <button type="button" class="mode-pill" data-article-topic="Dao động/Sóng">Dao động/Sóng</button>
+            <button type="button" class="mode-pill" data-article-topic="Điện">Điện</button>
+            <button type="button" class="mode-pill" data-article-topic="Nhiệt/Khí">Nhiệt/Khí</button>
+          </div>
+        </div>
+        <div class="articles-grid" id="articles-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LÝ THUYẾT (đặt TRƯỚC Luyện tập) -->
+    <section id="tab-theory" class="tab-panel" aria-labelledby="nav-theory" hidden>
+      <div class="theory-mobile-grades" role="group" aria-label="Chọn khối lớp">
+        <button type="button" class="grade-chip is-active" data-theory-grade="10">Lớp 10</button>
+        <button type="button" class="grade-chip" data-theory-grade="11">Lớp 11</button>
+        <button type="button" class="grade-chip" data-theory-grade="12">Lớp 12</button>
+      </div>
+
+      <div class="theory-layout">
+        <aside id="theory-roadmap" class="theory-roadmap" aria-label="Lộ trình chương"></aside>
+        <article id="theory-detail" class="theory-detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- TAB 3: LUYỆN TẬP -->
+    <section id="tab-practice" class="tab-panel" aria-labelledby="nav-practice" hidden>
+      <!-- 4 chế độ phân khu luyện tập -->
+      <div class="track-tabs-scroll">
+        <div class="track-tabs" role="group" aria-label="Chế độ luyện tập">
+          <button type="button" class="track-btn is-active" data-track="bai_hoc" data-i18n="trackLesson">Ôn tập bài học</button>
+          <button type="button" class="track-btn" data-track="tong_chuong" data-i18n="trackChapter">Ôn tập tổng chương</button>
+          <button type="button" class="track-btn" data-track="exam" data-i18n="trackExam">Giữa kì / Cuối kì</button>
+          <button type="button" class="track-btn" data-track="hsg" data-i18n="trackHsg">Học sinh giỏi</button>
+        </div>
+      </div>
+
+      <!-- Chọn nhanh Giữa kì / Cuối kì khi ở phân khu exam -->
+      <div id="exam-subfilter" class="exam-subfilter" hidden>
+        <button type="button" class="mode-pill is-active" data-exam-sub="all">Tất cả kì thi</button>
+        <button type="button" class="mode-pill" data-exam-sub="giua_ki">Giữa kì</button>
+        <button type="button" class="mode-pill" data-exam-sub="cuoi_ki">Cuối kì</button>
+      </div>
+
+      <!-- Thanh điều khiển Bộ lọc gập/mở trên cả desktop và mobile -->
       <div class="control-bar-wrap" id="filter-wrap">
         <div class="control-bar">
           <div class="control-bar-left">
@@ -69,30 +145,29 @@
               <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="M3 5h14M6 10h8M8.5 15h3" stroke-linecap="round" />
               </svg>
-              <span>Bộ lọc</span>
+              <span data-i18n="btnFilter">Bộ lọc</span>
               <span id="active-filter-badge" class="count-chip" hidden>0</span>
             </button>
 
             <button type="button" id="btn-review-toggle" class="btn btn-surface btn-sm" aria-pressed="false">
               <span class="dot-amber" aria-hidden="true"></span>
-              <span>Ôn lại (<span class="review-count-val">0</span>)</span>
+              <span><span data-i18n="btnReview">Ôn lại</span> (<span class="review-count-val">0</span>)</span>
             </button>
 
-            <button type="button" id="active-filter-summary" class="filter-summary-text" title="Chỉnh bộ lọc" hidden></button>
+            <button type="button" id="active-filter-summary" class="filter-summary-text" hidden></button>
           </div>
 
           <div class="control-bar-right">
             <div class="segmented" role="group" aria-label="Chế độ xem">
-              <button type="button" class="seg-btn is-active" data-view="list" id="btn-view-list">Danh sách</button>
-              <button type="button" class="seg-btn" data-view="focus" id="btn-view-focus">Từng câu</button>
+              <button type="button" class="seg-btn is-active" data-view="list" id="btn-view-list" data-i18n="viewList">Danh sách</button>
+              <button type="button" class="seg-btn" data-view="focus" id="btn-view-focus" data-i18n="viewFocus">Từng câu</button>
             </div>
           </div>
         </div>
 
-        <!-- Ngăn kéo Bộ lọc gập/mở mượt bằng CSS grid-template-rows -->
         <div id="filter-collapse" class="collapse-shell" aria-hidden="true">
           <div class="collapse-inner">
-            <div class="filter-panel" aria-label="Bộ lọc câu hỏi">
+            <div class="filter-panel">
               <div class="filter-grid">
                 <div class="filter-field">
                   <label for="filter-grade">Khối lớp</label>
@@ -138,30 +213,22 @@
               </div>
 
               <div class="filter-actions">
-                <button type="button" id="btn-reset-filters" class="btn btn-ghost btn-sm">
-                  Đặt lại
-                </button>
-                <button type="button" id="btn-close-filters" class="btn btn-primary btn-sm">
-                  Áp dụng
-                </button>
+                <button type="button" id="btn-reset-filters" class="btn btn-ghost btn-sm" data-i18n="btnReset">Đặt lại</button>
+                <button type="button" id="btn-close-filters" class="btn btn-primary btn-sm" data-i18n="btnApply">Áp dụng</button>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Thanh tiến độ & điểm gọn -->
       <div class="practice-bar">
         <div id="practice-summary" class="practice-summary">Đang tải...</div>
         <div class="practice-bar-actions" id="mcq-global-actions" hidden>
           <span id="score-banner" class="score-chip" hidden></span>
-          <button type="button" id="btn-grade-all" class="btn btn-primary btn-sm">
-            Chấm tất cả
-          </button>
+          <button type="button" id="btn-grade-all" class="btn btn-primary btn-sm" data-i18n="btnGradeAll">Chấm tất cả</button>
         </div>
       </div>
 
-      <!-- Thanh tiến độ cho chế độ Từng câu -->
       <div id="focus-progress-wrap" class="focus-progress-wrap" hidden>
         <div class="focus-progress-track">
           <div id="focus-progress-bar" class="focus-progress-bar" style="width: 0%;"></div>
@@ -170,141 +237,206 @@
 
       <div id="question-list" class="question-list"></div>
 
-      <!-- Điều hướng Trước / Tiếp cho chế độ Từng câu -->
       <div id="focus-nav" class="focus-nav" hidden>
-        <button type="button" id="btn-focus-prev" class="btn btn-surface btn-sm">← Câu trước</button>
+        <button type="button" id="btn-focus-prev" class="btn btn-surface btn-sm" data-i18n="btnPrev">← Câu trước</button>
         <span id="focus-counter" class="focus-counter">1 / 1</span>
-        <button type="button" id="btn-focus-next" class="btn btn-primary btn-sm">Câu tiếp →</button>
-      </div>
-    </section>
-
-    <!-- TAB 2: LÝ THUYẾT -->
-    <section id="tab-theory" class="tab-panel" aria-labelledby="nav-theory" hidden>
-      <!-- Chọn nhanh khối lớp trên điện thoại -->
-      <div class="theory-mobile-grades" role="group" aria-label="Chọn khối lớp">
-        <button type="button" class="grade-chip is-active" data-theory-grade="10">Lớp 10</button>
-        <button type="button" class="grade-chip" data-theory-grade="11">Lớp 11</button>
-        <button type="button" class="grade-chip" data-theory-grade="12">Lớp 12</button>
-      </div>
-
-      <div class="theory-layout">
-        <aside id="theory-roadmap" class="theory-roadmap" aria-label="Lộ trình chương"></aside>
-        <article id="theory-detail" class="theory-detail" aria-live="polite"></article>
-      </div>
-    </section>
-
-    <!-- TAB 3: NẠP ĐỀ -->
-    <section id="tab-import" class="tab-panel" aria-labelledby="nav-import" hidden>
-      <div class="import-grid">
-        <!-- Khu vực nạp & ghép đề + đáp án -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Nạp đề &amp; đáp án</h2>
-            <div class="segmented" role="group" aria-label="Chế độ nạp">
-              <button type="button" class="seg-btn is-active" data-import-mode="merged" id="btn-mode-merged">Gộp chung</button>
-              <button type="button" class="seg-btn" data-import-mode="split" id="btn-mode-split">Tách đề / đáp án</button>
-            </div>
-          </div>
-
-          <!-- Chế độ 1: JSON gộp chung -->
-          <div id="import-pane-merged">
-            <div class="toolbar-row">
-              <label for="import-json-file" class="btn btn-surface btn-sm file-upload-label">
-                Chọn file .json
-                <input type="file" id="import-json-file" accept=".json,application/json" hidden />
-              </label>
-              <button type="button" id="btn-copy-sample-json" class="btn btn-ghost btn-sm">
-                Copy JSON mẫu
-              </button>
-            </div>
-            <label for="import-json-input" class="input-label">Nội dung JSON</label>
-            <textarea
-              id="import-json-input"
-              class="code-textarea"
-              rows="8"
-              placeholder="Dán mảng [...] hoặc đối tượng {...} chuẩn JSON..."
-            ></textarea>
-          </div>
-
-          <!-- Chế độ 2: Tách riêng đề & đáp án -->
-          <div id="import-pane-split" hidden>
-            <div class="split-box">
-              <div class="split-head">
-                <label for="import-questions-input" class="input-label">1. Đề bài (.json)</label>
-                <label for="import-questions-file" class="btn btn-surface btn-sm file-upload-label">
-                  Chọn file đề
-                  <input type="file" id="import-questions-file" accept=".json,application/json" hidden />
-                </label>
-              </div>
-              <textarea
-                id="import-questions-input"
-                class="code-textarea"
-                rows="5"
-                placeholder='Mảng đề bài có trường "id" và "question"...'
-              ></textarea>
-            </div>
-
-            <div class="split-box">
-              <div class="split-head">
-                <label for="import-answers-input" class="input-label">2. Đáp án &amp; lời giải (.json)</label>
-                <label for="import-answers-file" class="btn btn-surface btn-sm file-upload-label">
-                  Chọn file đáp án
-                  <input type="file" id="import-answers-file" accept=".json,application/json" hidden />
-                </label>
-              </div>
-              <textarea
-                id="import-answers-input"
-                class="code-textarea"
-                rows="5"
-                placeholder='Mảng đáp án khớp cùng "id" (correctAnswer, steps, rubric, trap)...'
-              ></textarea>
-            </div>
-          </div>
-
-          <div class="toolbar-row" style="margin-top: 14px;">
-            <button type="button" id="btn-preview-import" class="btn btn-primary btn-sm">
-              Xem trước
-            </button>
-            <button type="button" id="btn-export-json" class="btn btn-surface btn-sm">
-              Xuất JSON tổng
-            </button>
-            <button type="button" id="btn-clear-imported" class="btn btn-ghost btn-sm" hidden>
-              Xóa đề tự nạp (<span id="imported-count">0</span>)
-            </button>
-          </div>
-
-          <!-- Khung xem trước trước khi lưu -->
-          <div id="import-preview-box" class="preview-box" hidden></div>
-          <div id="import-status" class="import-status" hidden aria-live="polite"></div>
-        </div>
-
-        <!-- Khung tạo nhanh prompt tách đề cho AI -->
-        <div class="card">
-          <div class="card-head">
-            <h2 class="card-title">Tạo prompt tách đề</h2>
-          </div>
-
-          <div class="prompt-mode-group" role="group" aria-label="Loại tài liệu nguồn">
-            <button type="button" class="mode-pill is-active" data-prompt-mode="full">Có đáp án &amp; lời giải</button>
-            <button type="button" class="mode-pill" data-prompt-mode="key-only">Chỉ có bảng đáp án</button>
-            <button type="button" class="mode-pill" data-prompt-mode="no-key">Chưa có đáp án</button>
-          </div>
-
-          <textarea id="extract-prompt-preview" class="extract-preview" rows="8" readonly></textarea>
-
-          <div class="toolbar-row" style="margin-top: 12px;">
-            <button type="button" id="btn-copy-extract-prompt" class="btn btn-primary btn-sm">
-              Copy prompt tách đề
-            </button>
-          </div>
-        </div>
+        <button type="button" id="btn-focus-next" class="btn btn-primary btn-sm" data-i18n="btnNext">Câu tiếp →</button>
       </div>
     </section>
   </main>
 
-  <!-- Toast thông báo gọn -->
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+  <!-- Ngăn kéo đọc bài Vật lý đời sống -->
+  <div id="article-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="article-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="article-drawer-title" hidden>
+    <div class="drawer-header">
+      <div class="drawer-kicker" id="article-drawer-meta"></div>
+      <button type="button" class="icon-btn" id="btn-close-article" aria-label="Đóng bài đọc">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="article-drawer-body"></div>
+  </aside>
 
+  <!-- Ngăn kéo Cài đặt thu gọn (chứa luôn Nạp đề & Dữ liệu) -->
+  <div id="settings-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="settings-drawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="settings-title" data-i18n="settingsTitle">Cài đặt</h2>
+      <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Đóng cài đặt">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body settings-stack">
+      <!-- a) Hiển thị & Ngôn ngữ -->
+      <div class="settings-group">
+        <h3 class="settings-group-title" data-i18n="grpDisplay">Hiển thị &amp; Ngôn ngữ</h3>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="lblTheme">Giao diện</span>
+          <div class="segmented" role="group">
+            <button type="button" class="seg-btn" data-theme-pref="light" data-i18n="themeLight">Sáng</button>
+            <button type="button" class="seg-btn" data-theme-pref="dark" data-i18n="themeDark">Tối</button>
+            <button type="button" class="seg-btn" data-theme-pref="system" data-i18n="themeSystem">Hệ thống</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="lblLang">Ngôn ngữ</span>
+          <div class="segmented" role="group">
+            <button type="button" class="seg-btn" data-lang-pref="vi">Tiếng Việt</button>
+            <button type="button" class="seg-btn" data-lang-pref="en">English</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="lblFont">Cỡ chữ</span>
+          <div class="segmented" role="group">
+            <button type="button" class="seg-btn" data-font-pref="sm" data-i18n="fontSm">Nhỏ</button>
+            <button type="button" class="seg-btn" data-font-pref="md" data-i18n="fontMd">Vừa</button>
+            <button type="button" class="seg-btn" data-font-pref="lg" data-i18n="fontLg">Lớn</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="lblReduceMotion">Giảm chuyển động</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-reduce-motion" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- b) Nạp đề & Quản lý dữ liệu -->
+      <div class="settings-group">
+        <h3 class="settings-group-title" data-i18n="grpImport">Nạp đề &amp; Dữ liệu</h3>
+        <div class="toolbar-row" style="margin-bottom: 8px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-open-import-modal" data-i18n="btnOpenImport">Mở trình nạp đề (.json)</button>
+          <button type="button" class="btn btn-surface btn-sm" id="btn-export-json" data-i18n="btnExportAll">Xuất JSON tổng</button>
+        </div>
+        <div class="setting-hint">
+          Đang có <strong id="imported-count">0</strong> câu tự nạp lưu cục bộ.
+          <button type="button" class="link-btn" id="btn-clear-imported" hidden>Xóa đề tự nạp</button>
+        </div>
+      </div>
+
+      <!-- c) Nhắc nhở ôn tập -->
+      <div class="settings-group">
+        <h3 class="settings-group-title" data-i18n="grpReminder">Nhắc nhở ôn tập</h3>
+        <div class="setting-row">
+          <span class="setting-label" data-i18n="lblReminderOn">Nhắc khi đang mở web</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-reminder" />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <label class="setting-label" for="input-reminder-time" data-i18n="lblReminderTime">Giờ nhắc hằng ngày</label>
+          <input type="time" id="input-reminder-time" class="time-input" value="20:00" />
+        </div>
+        <div class="toolbar-row" style="margin-top: 8px; margin-bottom: 0;">
+          <button type="button" class="btn btn-surface btn-sm" id="btn-download-ics" data-i18n="btnDownloadIcs">Thêm vào Lịch (.ics)</button>
+        </div>
+      </div>
+
+      <!-- d) Hồ sơ cục bộ & Sao lưu -->
+      <div class="settings-group">
+        <h3 class="settings-group-title" data-i18n="grpProfile">Hồ sơ cục bộ &amp; Sao lưu</h3>
+        <div class="filter-field" style="margin-bottom: 10px;">
+          <label for="input-nickname" data-i18n="lblNickname">Biệt danh (tùy chọn)</label>
+          <input type="text" id="input-nickname" class="text-input" maxlength="32" placeholder="Ví dụ: Học viên Vật lý" />
+        </div>
+        <p class="setting-hint" data-i18n="profileNote">Chưa có đăng nhập đám mây — dữ liệu lưu tại máy này.</p>
+
+        <div class="toolbar-row" style="margin-top: 10px;">
+          <button type="button" class="btn btn-surface btn-sm" id="btn-backup-progress" data-i18n="btnBackup">Sao lưu tiến độ (.json)</button>
+          <label for="input-restore-progress" class="btn btn-surface btn-sm file-upload-label" data-i18n="btnRestore">
+            Khôi phục tiến độ
+            <input type="file" id="input-restore-progress" accept=".json,application/json" hidden />
+          </label>
+        </div>
+
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-wipe-data" data-i18n="btnWipe">Xóa dữ liệu cục bộ</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Modal rộng cho Nạp đề & Tạo prompt tách đề -->
+  <div id="import-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="import-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title" hidden>
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="import-modal-title">Nạp đề &amp; Tạo prompt</h2>
+      <button type="button" class="icon-btn" id="btn-close-import-modal" aria-label="Đóng nạp đề">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="segmented" role="group" style="margin-bottom: 14px;">
+        <button type="button" class="seg-btn is-active" data-import-mode="merged">Gộp chung</button>
+        <button type="button" class="seg-btn" data-import-mode="split">Tách đề / đáp án</button>
+        <button type="button" class="seg-btn" data-import-mode="prompt">Prompt tách đề</button>
+      </div>
+
+      <!-- Gộp chung -->
+      <div id="import-pane-merged">
+        <div class="toolbar-row">
+          <label for="import-json-file" class="btn btn-surface btn-sm file-upload-label">
+            Chọn file .json
+            <input type="file" id="import-json-file" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" id="btn-copy-sample-json" class="btn btn-ghost btn-sm">Copy JSON mẫu</button>
+        </div>
+        <textarea id="import-json-input" class="code-textarea" rows="7" placeholder="Dán mảng [...] hoặc 1 đối tượng {...} chuẩn JSON..."></textarea>
+      </div>
+
+      <!-- Tách đề / đáp án -->
+      <div id="import-pane-split" hidden>
+        <div class="split-box">
+          <div class="split-head">
+            <label for="import-questions-input" class="input-label">1. Đề bài (.json)</label>
+            <label for="import-questions-file" class="btn btn-surface btn-sm file-upload-label">
+              Chọn file đề
+              <input type="file" id="import-questions-file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <textarea id="import-questions-input" class="code-textarea" rows="4" placeholder='Mảng đề bài có trường "id" và "question"...'></textarea>
+        </div>
+        <div class="split-box">
+          <div class="split-head">
+            <label for="import-answers-input" class="input-label">2. Đáp án (.json)</label>
+            <label for="import-answers-file" class="btn btn-surface btn-sm file-upload-label">
+              Chọn file đáp án
+              <input type="file" id="import-answers-file" accept=".json,application/json" hidden />
+            </label>
+          </div>
+          <textarea id="import-answers-input" class="code-textarea" rows="4" placeholder='Mảng đáp án khớp cùng "id"...'></textarea>
+        </div>
+      </div>
+
+      <!-- Tạo prompt tách đề -->
+      <div id="import-pane-prompt" hidden>
+        <div class="prompt-mode-group">
+          <button type="button" class="mode-pill is-active" data-prompt-mode="full">Có đáp án &amp; lời giải</button>
+          <button type="button" class="mode-pill" data-prompt-mode="key-only">Chỉ có bảng đáp án</button>
+          <button type="button" class="mode-pill" data-prompt-mode="no-key">Chưa có đáp án</button>
+        </div>
+        <textarea id="extract-prompt-preview" class="extract-preview" rows="8" readonly></textarea>
+        <div class="toolbar-row" style="margin-top: 10px; margin-bottom: 0;">
+          <button type="button" id="btn-copy-extract-prompt" class="btn btn-primary btn-sm">Copy prompt tách đề</button>
+        </div>
+      </div>
+
+      <div id="import-action-bar" class="toolbar-row" style="margin-top: 12px; margin-bottom: 0;">
+        <button type="button" id="btn-preview-import" class="btn btn-primary btn-sm">Xem trước</button>
+      </div>
+
+      <div id="import-preview-box" class="preview-box" hidden></div>
+      <div id="import-status" class="import-status" hidden aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
   <script src="app.js"></script>
 </body>
 </html>
