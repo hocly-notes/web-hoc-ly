@@ -6,13 +6,75 @@
       "title": "Lớp 10",
       "subtitle": "Cơ học cổ điển & Áp suất chất lỏng",
       "chapters": [
-        { "id": "10-1", "order": 1, "name": "Mở đầu" },
-        { "id": "10-2", "order": 2, "name": "Động học" },
-        { "id": "10-3", "order": 3, "name": "Động lực học" },
-        { "id": "10-4", "order": 4, "name": "Năng lượng, công, công suất" },
-        { "id": "10-5", "order": 5, "name": "Động lượng" },
-        { "id": "10-6", "order": 6, "name": "Chuyển động tròn đều" },
-        { "id": "10-7", "order": 7, "name": "Biến dạng của vật rắn. Áp suất chất lỏng" }
+        {
+          "id": "10-1",
+          "order": 1,
+          "name": "Mở đầu",
+          "lessons": [
+            { "id": "10-1-1", "number": 1, "title": "Làm quen với Vật lí" },
+            { "id": "10-1-2", "number": 2, "title": "Các quy tắc an toàn trong phòng thực hành" },
+            { "id": "10-1-3", "number": 3, "title": "Thực hành tính sai số trong phép đo" }
+          ]
+        },
+        {
+          "id": "10-2",
+          "order": 2,
+          "name": "Động học",
+          "lessons": [
+            { "id": "10-2-1", "number": 1, "title": "Độ dịch chuyển và quãng đường đi được" },
+            { "id": "10-2-2", "number": 2, "title": "Tốc độ và vận tốc" },
+            { "id": "10-2-3", "number": 3, "title": "Chuyển động thẳng biến đổi đều" },
+            { "id": "10-2-4", "number": 4, "title": "Sự rơi tự do" },
+            { "id": "10-2-5", "number": 5, "title": "Chuyển động ném" }
+          ]
+        },
+        {
+          "id": "10-3",
+          "order": 3,
+          "name": "Động lực học",
+          "lessons": [
+            { "id": "10-3-1", "number": 1, "title": "Tổng hợp và phân tích lực" },
+            { "id": "10-3-2", "number": 2, "title": "Ba định luật Newton" },
+            { "id": "10-3-3", "number": 3, "title": "Trọng lực, lực ma sát và lực cản" }
+          ]
+        },
+        {
+          "id": "10-4",
+          "order": 4,
+          "name": "Năng lượng, công, công suất",
+          "lessons": [
+            { "id": "10-4-1", "number": 1, "title": "Công và công suất" },
+            { "id": "10-4-2", "number": 2, "title": "Động năng và thế năng" },
+            { "id": "10-4-3", "number": 3, "title": "Cơ năng và định luật bảo toàn cơ năng" }
+          ]
+        },
+        {
+          "id": "10-5",
+          "order": 5,
+          "name": "Động lượng",
+          "lessons": [
+            { "id": "10-5-1", "number": 1, "title": "Động lượng và xung lượng của lực" },
+            { "id": "10-5-2", "number": 2, "title": "Định luật bảo toàn động lượng" }
+          ]
+        },
+        {
+          "id": "10-6",
+          "order": 6,
+          "name": "Chuyển động tròn đều",
+          "lessons": [
+            { "id": "10-6-1", "number": 1, "title": "Động học của chuyển động tròn đều" },
+            { "id": "10-6-2", "number": 2, "title": "Lực hướng tâm và gia tốc hướng tâm" }
+          ]
+        },
+        {
+          "id": "10-7",
+          "order": 7,
+          "name": "Biến dạng của vật rắn. Áp suất chất lỏng",
+          "lessons": [
+            { "id": "10-7-1", "number": 1, "title": "Biến dạng của vật rắn" },
+            { "id": "10-7-2", "number": 2, "title": "Khối lượng riêng và áp suất chất lỏng" }
+          ]
+        }
       ]
     },
     {
@@ -20,10 +82,47 @@
       "title": "Lớp 11",
       "subtitle": "Dao động, Sóng & Điện học",
       "chapters": [
-        { "id": "11-1", "order": 1, "name": "Dao động" },
-        { "id": "11-2", "order": 2, "name": "Sóng" },
-        { "id": "11-3", "order": 3, "name": "Điện trường" },
-        { "id": "11-4", "order": 4, "name": "Dòng điện. Mạch điện" }
+        {
+          "id": "11-1",
+          "order": 1,
+          "name": "Dao động",
+          "lessons": [
+            { "id": "11-1-1", "number": 1, "title": "Dao động điều hòa" },
+            { "id": "11-1-2", "number": 2, "title": "Vận tốc và gia tốc trong dao động điều hòa" },
+            { "id": "11-1-3", "number": 3, "title": "Động năng, thế năng và cơ năng" },
+            { "id": "11-1-4", "number": 4, "title": "Dao động tắt dần, cưỡng bức và cộng hưởng" }
+          ]
+        },
+        {
+          "id": "11-2",
+          "order": 2,
+          "name": "Sóng",
+          "lessons": [
+            { "id": "11-2-1", "number": 1, "title": "Mô tả sóng và sóng ngang, sóng dọc" },
+            { "id": "11-2-2", "number": 2, "title": "Giao thoa sóng" },
+            { "id": "11-2-3", "number": 3, "title": "Sóng dừng" }
+          ]
+        },
+        {
+          "id": "11-3",
+          "order": 3,
+          "name": "Điện trường",
+          "lessons": [
+            { "id": "11-3-1", "number": 1, "title": "Lực tương tác giữa hai điện tích" },
+            { "id": "11-3-2", "number": 2, "title": "Cường độ điện trường" },
+            { "id": "11-3-3", "number": 3, "title": "Điện thế, hiệu điện thế và tụ điện" }
+          ]
+        },
+        {
+          "id": "11-4",
+          "order": 4,
+          "name": "Dòng điện. Mạch điện",
+          "lessons": [
+            { "id": "11-4-1", "number": 1, "title": "Cường độ dòng điện và điện trở" },
+            { "id": "11-4-2", "number": 2, "title": "Nguồn điện và định luật Ohm toàn mạch" },
+            { "id": "11-4-3", "number": 3, "title": "Năng lượng và công suất điện" }
+          ]
+        }
       ]
     },
     {
@@ -31,10 +130,44 @@
       "title": "Lớp 12",
       "subtitle": "Nhiệt học, Từ trường & Hạt nhân",
       "chapters": [
-        { "id": "12-1", "order": 1, "name": "Vật lí nhiệt" },
-        { "id": "12-2", "order": 2, "name": "Khí lí tưởng" },
-        { "id": "12-3", "order": 3, "name": "Từ trường" },
-        { "id": "12-4", "order": 4, "name": "Vật lí hạt nhân" }
+        {
+          "id": "12-1",
+          "order": 1,
+          "name": "Vật lí nhiệt",
+          "lessons": [
+            { "id": "12-1-1", "number": 1, "title": "Cấu trúc của chất. Sự chuyển thể" },
+            { "id": "12-1-2", "number": 2, "title": "Nội năng. Định luật I nhiệt động lực học" },
+            { "id": "12-1-3", "number": 3, "title": "Nhiệt dung riêng, nhiệt nóng chảy và hóa hơi" }
+          ]
+        },
+        {
+          "id": "12-2",
+          "order": 2,
+          "name": "Khí lí tưởng",
+          "lessons": [
+            { "id": "12-2-1", "number": 1, "title": "Định luật Boyle và Charles" },
+            { "id": "12-2-2", "number": 2, "title": "Phương trình trạng thái của khí lí tưởng" },
+            { "id": "12-2-3", "number": 3, "title": "Áp suất khí theo mô hình động học phân tử" }
+          ]
+        },
+        {
+          "id": "12-3",
+          "order": 3,
+          "name": "Từ trường",
+          "lessons": [
+            { "id": "12-3-1", "number": 1, "title": "Từ trường và lực từ" },
+            { "id": "12-3-2", "number": 2, "title": "Hiện tượng cảm ứng điện từ" }
+          ]
+        },
+        {
+          "id": "12-4",
+          "order": 4,
+          "name": "Vật lí hạt nhân",
+          "lessons": [
+            { "id": "12-4-1", "number": 1, "title": "Cấu trúc hạt nhân và năng lượng liên kết" },
+            { "id": "12-4-2", "number": 2, "title": "Hiện tượng phóng xạ" }
+          ]
+        }
       ]
     }
   ]

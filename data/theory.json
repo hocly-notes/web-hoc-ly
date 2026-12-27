@@ -33,7 +33,82 @@
       "Nhầm giữa quãng đường $s$ (luôn dương) và độ dịch chuyển $d$ (đại lượng vectơ, có thể âm hoặc bằng $0$ khi vật quay về chỗ cũ).",
       "Quên đổi đơn vị vận tốc: $1\\text{ m/s} = 3{,}6\\text{ km/h}$ (chia $3{,}6$ khi đổi từ $\\text{km/h} \\to \\text{m/s}$).",
       "Trong chuyển động chậm dần đều, tích $\\vec{a} \\cdot \\vec{v} < 0$ (tức $a$ và $v_0$ trái dấu), không phải lúc nào $a < 0$ cũng là chậm dần đều nếu vật chuyển động ngược chiều dương."
-    ]
+    ],
+    "lessons": {
+      "10-2-1": {
+        "videos": [],
+        "shortNotes": [
+          "Quãng đường đi được $s$ là độ dài quỹ đạo thực tế mà vật đã đi qua, luôn không âm ($s \\ge 0$).",
+          "Độ dịch chuyển $\\vec{d}$ là vectơ nối từ vị trí đầu đến vị trí cuối, cho biết cả độ dài và hướng chuyển động.",
+          "Khi vật chuyển động thẳng không đổi chiều thì $s = |d|$; khi vật đổi chiều thì $s > |d|$."
+        ],
+        "formulas": [
+          { "name": "Độ dịch chuyển tổng hợp", "latex": "\\vec{d} = \\vec{d}_1 + \\vec{d}_2" },
+          { "name": "Độ lớn khi hai vectơ vuông góc", "latex": "d = \\sqrt{d_1^2 + d_2^2}" }
+        ],
+        "commonTraps": [
+          "Khi vật đi rồi quay lại đúng vị trí ban đầu thì độ dịch chuyển $d = 0$, nhưng quãng đường $s > 0$."
+        ]
+      },
+      "10-2-2": {
+        "videos": [],
+        "shortNotes": [
+          "Tốc độ trung bình là đại lượng vô hướng, tính theo tổng quãng đường chia tổng thời gian.",
+          "Vận tốc trung bình là đại lượng vectơ, tính theo độ dịch chuyển chia thời gian.",
+          "Đổi đơn vị nhanh: chia $3{,}6$ để đổi $\\text{km/h} \\to \\text{m/s}$, nhân $3{,}6$ cho chiều ngược lại."
+        ],
+        "formulas": [
+          { "name": "Tốc độ & vận tốc trung bình", "latex": "v_{\\text{tb}} = \\frac{s}{t}, \\quad \\vec{v}_{\\text{tb}} = \\frac{\\vec{d}}{t}" },
+          { "name": "Công thức cộng vận tốc", "latex": "\\vec{v}_{1,3} = \\vec{v}_{1,2} + \\vec{v}_{2,3}" }
+        ],
+        "commonTraps": [
+          "Không lấy trung bình cộng $(v_1 + v_2)/2$ để tính tốc độ trung bình trên cả quãng đường nếu hai thời gian không bằng nhau."
+        ]
+      },
+      "10-2-3": {
+        "videos": [],
+        "shortNotes": [
+          "Chuyển động thẳng biến đổi đều có gia tốc $a$ không đổi theo thời gian.",
+          "Nhanh dần đều khi $\\vec{a}$ cùng chiều $\\vec{v}$ ($a \\cdot v > 0$); chậm dần đều khi $\\vec{a}$ ngược chiều $\\vec{v}$ ($a \\cdot v < 0$).",
+          "Công thức độc lập thời gian rất tiện khi đề bài không cho thời gian $t$."
+        ],
+        "formulas": [
+          { "name": "Vận tốc theo thời gian", "latex": "v = v_0 + at" },
+          { "name": "Độ dịch chuyển", "latex": "d = v_0 t + \\frac{1}{2}at^2" },
+          { "name": "Hệ thức độc lập thời gian", "latex": "v^2 - v_0^2 = 2ad" }
+        ],
+        "commonTraps": [
+          "Quên đổi $v_0$ từ $\\text{km/h}$ sang $\\text{m/s}$ trước khi thay vào công thức.",
+          "Quên dấu âm của gia tốc $a$ khi chọn chiều dương cùng chiều chuyển động của xe đang hãm phanh."
+        ]
+      },
+      "10-2-4": {
+        "videos": [],
+        "shortNotes": [
+          "Sự rơi tự do là chuyển động của vật chỉ dưới tác dụng của trọng lực (bỏ qua lực cản không khí).",
+          "Quỹ đạo là đường thẳng đứng hướng xuống, gia tốc là $g \\approx 9{,}8\\text{ m/s}^2$ (thường lấy $10\\text{ m/s}^2$)."
+        ],
+        "formulas": [
+          { "name": "Vận tốc và quãng đường rơi tự do", "latex": "v = gt, \\quad h = \\frac{1}{2}gt^2, \\quad v = \\sqrt{2gh}" }
+        ],
+        "commonTraps": [
+          "Các công thức rút gọn trên chỉ áp dụng khi thả rơi không vận tốc đầu ($v_0 = 0$)."
+        ]
+      },
+      "10-2-5": {
+        "videos": [],
+        "shortNotes": [
+          "Chuyển động ném ngang được phân tích thành 2 chuyển động độc lập: thẳng đều theo phương ngang $Ox$ và rơi tự do theo phương thẳng đứng $Oy$.",
+          "Thời gian bay chỉ phụ thuộc vào độ cao $h$, không phụ thuộc vận tốc ném ngang $v_0$."
+        ],
+        "formulas": [
+          { "name": "Phương trình quỹ đạo & tầm xa", "latex": "y = \\frac{g}{2v_0^2}x^2, \\quad L = v_0\\sqrt{\\frac{2h}{g}}" }
+        ],
+        "commonTraps": [
+          "Nhầm lẫn rằng vật ném ngang càng mạnh thì rơi xuống đất càng lâu (thực tế thời gian rơi bằng nhau nếu cùng độ cao)."
+        ]
+      }
+    }
   },
   {
     "chapterId": "11-1",
@@ -69,7 +144,65 @@
       "Nhầm pha: vận tốc $v$ sớm pha $\\frac{\\pi}{2}$ so với $x$; gia tốc $a$ ngược pha ($\\pi$) so với $x$ và luôn hướng về vị trí cân bằng.",
       "Nhầm tần số góc $\\omega = 2\\pi f = \\frac{2\\pi}{T}$ với tần số $f$ khi đọc phương trình dạng $\\cos(4\\pi t)$.",
       "Trong 1 chu kì $T$, động năng và thế năng biến thiên tuần hoàn với chu kì $T/2$ (tần số $2f$), không phải $T$."
-    ]
+    ],
+    "lessons": {
+      "11-1-1": {
+        "videos": [],
+        "shortNotes": [
+          "Phương trình dao động điều hòa chuẩn: $x = A\\cos(\\omega t + \\varphi)$ với $A > 0$, $\\omega > 0$.",
+          "Biên độ $A$ là độ dịch chuyển cực đại khỏi vị trí cân bằng; chiều dài quỹ đạo là $L = 2A$.",
+          "Chu kì $T$ và tần số $f$ liên hệ với tần số góc qua $\\omega = \\frac{2\\pi}{T} = 2\\pi f$."
+        ],
+        "formulas": [
+          { "name": "Phương trình li độ", "latex": "x = A\\cos(\\omega t + \\varphi)" },
+          { "name": "Liên hệ chu kì, tần số", "latex": "T = \\frac{1}{f} = \\frac{2\\pi}{\\omega}" }
+        ],
+        "commonTraps": [
+          "Hay nhầm chiều dài quỹ đạo $L = 2A$ là biên độ $A$."
+        ]
+      },
+      "11-1-2": {
+        "videos": [],
+        "shortNotes": [
+          "Vận tốc $v = x' = -\\omega A\\sin(\\omega t + \\varphi)$ sớm pha $\\pi/2$ so với $x$, đạt cực đại tại vị trí cân bằng.",
+          "Gia tốc $a = v' = -\\omega^2 x$ ngược pha với $x$, luôn hướng về vị trí cân bằng và có độ lớn cực đại ở hai biên."
+        ],
+        "formulas": [
+          { "name": "Cực đại vận tốc & gia tốc", "latex": "v_{\\max} = \\omega A, \\quad a_{\\max} = \\omega^2 A" },
+          { "name": "Hệ thức độc lập", "latex": "A^2 = x^2 + \\frac{v^2}{\\omega^2}" }
+        ],
+        "commonTraps": [
+          "Hay quên bình phương $\\pi$ khi tính $a_{\\max} = \\omega^2 A$ với $\\omega$ chứa $\\pi$."
+        ]
+      },
+      "11-1-3": {
+        "videos": [],
+        "shortNotes": [
+          "Khi bỏ qua ma sát, cơ năng $W = W_{\\text{đ}} + W_{\\text{t}}$ được bảo toàn.",
+          "Động năng và thế năng biến thiên tuần hoàn với tần số gấp đôi ($2f$) và chu kì bằng một nửa ($T/2$)."
+        ],
+        "formulas": [
+          { "name": "Cơ năng dao động điều hòa", "latex": "W = \\frac{1}{2}m\\omega^2 A^2 = \\frac{1}{2}kA^2" }
+        ],
+        "commonTraps": [
+          "Quên đổi đơn vị $x, A$ từ $\\text{cm} \\to \\text{m}$ khi tính năng lượng theo đơn vị Jun (J)."
+        ]
+      },
+      "11-1-4": {
+        "videos": [],
+        "shortNotes": [
+          "Dao động tắt dần có biên độ và cơ năng giảm dần theo thời gian do ma sát.",
+          "Dao động cưỡng bức có tần số bằng tần số ngoại lực cưỡng bức.",
+          "Cộng hưởng xảy ra khi $f_{\\text{cb}} = f_0$, làm biên độ dao động đạt giá trị lớn nhất."
+        ],
+        "formulas": [
+          { "name": "Điều kiện cộng hưởng", "latex": "f_{\\text{cb}} = f_0 \\iff \\omega_{\\text{cb}} = \\omega_0" }
+        ],
+        "commonTraps": [
+          "Nhầm rằng cộng hưởng luôn có hại (thực tế cộng hưởng có lợi trong nhạc cụ, lò vi sóng, mạch thu sóng)."
+        ]
+      }
+    }
   },
   {
     "chapterId": "12-1",
@@ -105,6 +238,47 @@
       "Quy ước dấu trong $\\Delta U = A + Q$: $Q > 0$ (nhận nhiệt), $Q < 0$ (truyền nhiệt); $A > 0$ (nhận công), $A < 0$ (thực hiện công). Rất dễ nhầm dấu của $A$ khi khí giãn nở.",
       "Trong giai đoạn chất đang chuyển thể (nóng chảy hoặc sôi ở áp suất không đổi), nhiệt độ $T$ giữ nguyên không đổi dù vẫn tiếp tục cấp nhiệt.",
       "Đổi sai đơn vị khối lượng khi dùng nhiệt dung riêng $c$ (J/kg·K) hoặc nhiệt nóng chảy riêng $\\lambda$ (J/kg) từ gam sang kilôgam."
-    ]
+    ],
+    "lessons": {
+      "12-1-1": {
+        "videos": [],
+        "shortNotes": [
+          "Chất rắn có hình dạng và thể tích xác định; chất lỏng có thể tích xác định nhưng không có hình dạng riêng; chất khí không có cả hai.",
+          "Khi chất chuyển thể (nóng chảy, sôi) ở áp suất không đổi, nhiệt độ của chất không thay đổi."
+        ],
+        "formulas": [
+          { "name": "Chuyển đổi Celsius – Kelvin", "latex": "T(\\text{K}) = t(^\\circ\\text{C}) + 273" }
+        ],
+        "commonTraps": [
+          "Hay nhầm nhiệt độ nước tăng trong khi nước đang sôi ở áp suất 1 atm."
+        ]
+      },
+      "12-1-2": {
+        "videos": [],
+        "shortNotes": [
+          "Nội năng $U$ phụ thuộc vào nhiệt độ $T$ và thể tích $V$ của vật.",
+          "Theo GDPT 2018: $\\Delta U = A + Q$, trong đó $A$ là công hệ nhận được, $Q$ là nhiệt lượng hệ nhận vào."
+        ],
+        "formulas": [
+          { "name": "Định luật I nhiệt động lực học", "latex": "\\Delta U = A + Q" }
+        ],
+        "commonTraps": [
+          "Khi khí nở ra đẩy pit-tông (sinh công), phải đặt $A < 0$."
+        ]
+      },
+      "12-1-3": {
+        "videos": [],
+        "shortNotes": [
+          "Nhiệt dung riêng $c$ đo nhiệt lượng cần truyền cho $1\\text{ kg}$ chất để tăng thêm $1\\text{ K}$ (hoặc $1^\\circ\\text{C}$).",
+          "Nhiệt nóng chảy riêng $\\lambda$ và nhiệt hóa hơi riêng $L$ dùng cho giai đoạn chuyển thể ở nhiệt độ không đổi."
+        ],
+        "formulas": [
+          { "name": "Nhiệt lượng khi đổi nhiệt độ & chuyển thể", "latex": "Q = mc\\Delta T, \\quad Q = \\lambda m, \\quad Q = Lm" }
+        ],
+        "commonTraps": [
+          "Quên đổi khối lượng từ gam sang kilôgam trước khi tính."
+        ]
+      }
+    }
   }
 ]
