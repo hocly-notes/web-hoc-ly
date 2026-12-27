@@ -203,6 +203,10 @@ const state = {
   promptMode: 'full',
   pendingImport: null,
   wipeArmed: false,
+  cloudClient: null,
+  cloudUser: null,
+  cloudRole: 'guest', // 'guest' | 'user' | 'admin'
+  cloudSyncTimer: null,
   statusFilter: 'all',
   shuffleOrder: null,
   filters: {
@@ -1054,6 +1058,7 @@ function renderTheoryDetail() {
         recordStudyActivity();
       }
       saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+      scheduleCloudSync();
       renderTheoryRoadmap();
       renderTheoryDetail();
       renderHomeStats();
@@ -1335,6 +1340,7 @@ function gradeMcqQuestion(q) {
   state.mcqGraded[q.id] = true;
   state.gradedIds.add(q.id);
   saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
+  scheduleCloudSync();
   const isCorrect = chosen === q.correctAnswer;
   recordSpacedRepetition(q.id, isCorrect);
   if (!isCorrect) {
@@ -2022,6 +2028,7 @@ function bindEvents() {
         if (data.reviewMeta && typeof data.reviewMeta === 'object') state.reviewMeta = data.reviewMeta;
 
         saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+      scheduleCloudSync();
         saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
         saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
         saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
@@ -2255,6 +2262,278 @@ function bindEvents() {
   }
 }
 
+
+/* ==========================================================================
+   Supabase Online/Offline Hybrid Sync + Auth + Admin Role Separation
+   ========================================================================== */
+function hasCloudConfig() {
+  const cfg = window.VATLY_CLOUD_CONFIG;
+  return Boolean(cfg && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && typeof window.supabase.createClient === 'function');
+}
+
+function updateCloudUI(msgOverride) {
+  const badge = document.getElementById('cloud-role-badge');
+  const statusEl = document.getElementById('cloud-status-text');
+  const outBox = document.getElementById('cloud-logged-out-box');
+  const inBox = document.getElementById('cloud-logged-in-box');
+  const emailEl = document.getElementById('cloud-user-email');
+  const adminGrp = document.getElementById('settings-admin-group');
+
+  if (!badge || !statusEl || !outBox || !inBox) return;
+
+  if (!hasCloudConfig()) {
+    badge.textContent = 'Offline';
+    statusEl.textContent = 'Chế độ ngoại tuyến — cấu hình supabase-config.js để bật đồng bộ tài khoản.';
+    outBox.hidden = true;
+    inBox.hidden = true;
+    if (adminGrp) adminGrp.hidden = true;
+    return;
+  }
+
+  if (state.cloudUser) {
+    outBox.hidden = true;
+    inBox.hidden = false;
+    if (emailEl) emailEl.textContent = state.cloudUser.email || 'Đã đăng nhập';
+    const isAdmin = state.cloudRole === 'admin';
+    badge.textContent = isAdmin ? 'Admin' : 'Thành viên';
+    badge.dataset.status = isAdmin ? 'in_progress' : 'next';
+    statusEl.textContent = msgOverride || (isAdmin
+      ? 'Đã xác thực quyền Admin từ máy chủ. Bạn có quyền quản lý đề và bài đọc.'
+      : 'Đã kết nối đám mây — tiến độ tự động sao lưu giữa các thiết bị.');
+    if (adminGrp) adminGrp.hidden = !isAdmin;
+  } else {
+    outBox.hidden = false;
+    inBox.hidden = true;
+    badge.textContent = 'Offline';
+    badge.dataset.status = '';
+    statusEl.textContent = msgOverride || 'Chưa đăng nhập — tiến độ lưu cục bộ trên máy này.';
+    if (adminGrp) adminGrp.hidden = true;
+  }
+}
+
+async function fetchUserRole() {
+  if (!state.cloudClient || !state.cloudUser) {
+    state.cloudRole = 'guest';
+    return 'guest';
+  }
+  try {
+    const { data, error } = await state.cloudClient
+      .from('profiles')
+      .select('role, display_name')
+      .eq('id', state.cloudUser.id)
+      .maybeSingle();
+    if (error || !data) {
+      state.cloudRole = 'user';
+      return 'user';
+    }
+    state.cloudRole = data.role === 'admin' ? 'admin' : 'user';
+    if (data.display_name && !state.prefs.nickname) {
+      state.prefs.nickname = data.display_name;
+      saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
+      applyPrefs();
+    }
+    return state.cloudRole;
+  } catch {
+    state.cloudRole = 'user';
+    return 'user';
+  }
+}
+
+async function pushCloudProgress() {
+  if (!state.cloudClient || !state.cloudUser) return;
+  try {
+    await state.cloudClient.from('user_progress').upsert({
+      user_id: state.cloudUser.id,
+      learned_lessons: Array.from(state.learnedLessons),
+      graded_ids: Array.from(state.gradedIds),
+      review_ids: Array.from(state.reviewIds),
+      review_meta: state.reviewMeta || {},
+      streak: state.streak || { count: 0, lastDate: '' },
+      last_opened_lesson: state.lastOpenedLesson || null,
+      read_articles: Array.from(state.readArticles),
+      prefs: state.prefs,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+  } catch {
+    // Ngoại tuyến -> vẫn an toàn trong localStorage
+  }
+}
+
+function scheduleCloudSync() {
+  if (!state.cloudClient || !state.cloudUser) return;
+  clearTimeout(state.cloudSyncTimer);
+  state.cloudSyncTimer = setTimeout(() => { pushCloudProgress(); }, 800);
+}
+
+async function pullAndMergeCloudProgress() {
+  if (!state.cloudClient || !state.cloudUser) return;
+  try {
+    const { data, error } = await state.cloudClient
+      .from('user_progress')
+      .select('*')
+      .eq('user_id', state.cloudUser.id)
+      .maybeSingle();
+    if (error || !data) {
+      await pushCloudProgress();
+      return;
+    }
+    // Gộp dữ liệu 2 chiều không làm mất tiến độ
+    if (Array.isArray(data.learned_lessons)) data.learned_lessons.forEach((x) => state.learnedLessons.add(x));
+    if (Array.isArray(data.graded_ids)) data.graded_ids.forEach((x) => state.gradedIds.add(x));
+    if (Array.isArray(data.review_ids)) data.review_ids.forEach((x) => state.reviewIds.add(x));
+    if (Array.isArray(data.read_articles)) data.read_articles.forEach((x) => state.readArticles.add(x));
+    if (data.review_meta && typeof data.review_meta === 'object') {
+      state.reviewMeta = { ...data.review_meta, ...state.reviewMeta };
+    }
+    if (data.streak && (data.streak.count || 0) > (state.streak.count || 0)) {
+      state.streak = data.streak;
+    }
+    if (!state.lastOpenedLesson && data.last_opened_lesson) {
+      state.lastOpenedLesson = data.last_opened_lesson;
+    }
+
+    saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+      scheduleCloudSync();
+    saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
+    saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
+    saveJsonStorage(STORAGE_KEYS.READ_ARTICLES, Array.from(state.readArticles));
+    saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
+    saveJsonStorage(STORAGE_KEYS.STREAK, state.streak);
+    if (state.lastOpenedLesson) saveJsonStorage(STORAGE_KEYS.LAST_LESSON, state.lastOpenedLesson);
+
+    renderHomeStats();
+    renderDailyQuestion();
+    renderArticles();
+    renderTheoryRoadmap();
+    renderTheoryDetail();
+    renderQuestions();
+    await pushCloudProgress();
+  } catch {
+    // Im lặng khi ngoại tuyến
+  }
+}
+
+async function pullCloudContent() {
+  if (!state.cloudClient) return;
+  try {
+    const [qRes, aRes] = await Promise.all([
+      state.cloudClient.from('questions').select('payload'),
+      state.cloudClient.from('articles').select('payload')
+    ]);
+    if (qRes && !qRes.error && Array.isArray(qRes.data) && qRes.data.length) {
+      const cloudQs = qRes.data.map((r) => r.payload).filter(Boolean);
+      const map = new Map(state.baseQuestions.map((q) => [q.id, q]));
+      cloudQs.forEach((q) => map.set(q.id, q));
+      state.baseQuestions = Array.from(map.values());
+      syncMergedQuestions();
+      populateProvinceFilter();
+      renderQuestions();
+    }
+    if (aRes && !aRes.error && Array.isArray(aRes.data) && aRes.data.length) {
+      const cloudAs = aRes.data.map((r) => r.payload).filter(Boolean);
+      const map = new Map(state.baseArticles.map((a) => [a.id, a]));
+      cloudAs.forEach((a) => map.set(a.id, a));
+      state.baseArticles = Array.from(map.values());
+      syncMergedArticles();
+      renderArticles();
+    }
+  } catch {
+    // Dùng dữ liệu JSON tĩnh khi ngoại tuyến
+  }
+}
+
+function bindCloudAuthEvents() {
+  const loginBtn = document.getElementById('btn-auth-login');
+  const signupBtn = document.getElementById('btn-auth-signup');
+  const logoutBtn = document.getElementById('btn-auth-logout');
+  const syncBtn = document.getElementById('btn-cloud-sync-now');
+
+  if (loginBtn) {
+    loginBtn.addEventListener('click', async () => {
+      if (!state.cloudClient) return;
+      const email = (document.getElementById('auth-email').value || '').trim();
+      const password = document.getElementById('auth-password').value || '';
+      if (!email || password.length < 6) {
+        showToast('Nhập email và mật khẩu (tối thiểu 6 ký tự)');
+        return;
+      }
+      const { data, error } = await state.cloudClient.auth.signInWithPassword({ email, password });
+      if (error) {
+        showToast('Đăng nhập thất bại: ' + error.message);
+        return;
+      }
+      state.cloudUser = data.user;
+      await fetchUserRole();
+      await pullAndMergeCloudProgress();
+      updateCloudUI();
+      showToast('Đăng nhập thành công & đã đồng bộ tiến độ');
+    });
+  }
+
+  if (signupBtn) {
+    signupBtn.addEventListener('click', async () => {
+      if (!state.cloudClient) return;
+      const email = (document.getElementById('auth-email').value || '').trim();
+      const password = document.getElementById('auth-password').value || '';
+      if (!email || password.length < 6) {
+        showToast('Nhập email và mật khẩu (tối thiểu 6 ký tự)');
+        return;
+      }
+      const { error } = await state.cloudClient.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: state.prefs.nickname || '' } }
+      });
+      if (error) {
+        showToast('Tạo tài khoản thất bại: ' + error.message);
+        return;
+      }
+      showToast('Đã tạo tài khoản! Kiểm tra email xác nhận nếu hệ thống yêu cầu.');
+    });
+  }
+
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      if (!state.cloudClient) return;
+      await state.cloudClient.auth.signOut();
+      state.cloudUser = null;
+      state.cloudRole = 'guest';
+      updateCloudUI();
+      showToast('Đã đăng xuất (vẫn giữ bản lưu cục bộ)');
+    });
+  }
+
+  if (syncBtn) {
+    syncBtn.addEventListener('click', async () => {
+      await pullAndMergeCloudProgress();
+      await pullCloudContent();
+      showToast('Đã đồng bộ đám mây');
+    });
+  }
+}
+
+async function initCloudAuth() {
+  bindCloudAuthEvents();
+  if (!hasCloudConfig()) {
+    updateCloudUI();
+    return;
+  }
+  const cfg = window.VATLY_CLOUD_CONFIG;
+  state.cloudClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  try {
+    const { data } = await state.cloudClient.auth.getSession();
+    state.cloudUser = data && data.session ? data.session.user : null;
+    if (state.cloudUser) {
+      await fetchUserRole();
+      await pullAndMergeCloudProgress();
+    }
+    await pullCloudContent();
+  } catch {
+    // Ngoại tuyến vẫn chạy bình thường
+  }
+  updateCloudUI();
+}
+
 async function init() {
   state.prefs = { ...DEFAULT_PREFS, ...loadJsonStorage(STORAGE_KEYS.PREFS, {}) };
   state.reviewIds = new Set(loadJsonStorage(STORAGE_KEYS.REVIEW_IDS, []));
@@ -2304,7 +2583,9 @@ async function init() {
     renderTheoryRoadmap();
     renderTheoryDetail();
     renderQuestions();
+    initCloudAuth();
   } catch (err) {
+    initCloudAuth();
     document.getElementById('practice-summary').textContent = 'Lỗi tải dữ liệu. Hãy mở qua GitHub Pages.';
     document.getElementById('question-list').innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
   }
