@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
   <meta name="description" content="Trang học Vật lí THPT theo chương trình GDPT 2018 (Lớp 10, 11, 12)." />
   <title>Vật Lý GDPT 2018</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
@@ -294,6 +295,40 @@
     </div>
 
     <div class="drawer-body settings-stack">
+      <!-- 0) Tài khoản & Đồng bộ đám mây (Online / Offline) -->
+      <div class="settings-group" id="cloud-auth-group">
+        <div class="daily-lesson-top" style="margin-bottom:8px;">
+          <h3 class="settings-group-title" style="margin:0;">Tài khoản &amp; Đồng bộ</h3>
+          <span class="lesson-status-pill" id="cloud-role-badge">Offline</span>
+        </div>
+        <p class="setting-hint" id="cloud-status-text" style="margin:0 0 10px;">
+          Chưa đăng nhập — tiến độ lưu cục bộ trên máy này.
+        </p>
+
+        <div id="cloud-logged-out-box">
+          <div class="filter-field" style="margin-bottom:8px;">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" class="text-input" autocomplete="email" placeholder="email@example.com" />
+          </div>
+          <div class="filter-field" style="margin-bottom:10px;">
+            <label for="auth-password">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input type="password" id="auth-password" class="text-input" autocomplete="current-password" placeholder="••••••••" />
+          </div>
+          <div class="toolbar-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-auth-login">Đăng nhập</button>
+            <button type="button" class="btn btn-surface btn-sm" id="btn-auth-signup">Tạo tài khoản</button>
+          </div>
+        </div>
+
+        <div id="cloud-logged-in-box" hidden>
+          <p class="setting-hint" id="cloud-user-email" style="margin:0 0 10px; font-weight:600;"></p>
+          <div class="toolbar-row" style="margin-bottom:0;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-cloud-sync-now">Đồng bộ ngay</button>
+            <button type="button" class="btn btn-surface btn-sm" id="btn-auth-logout">Đăng xuất</button>
+          </div>
+        </div>
+      </div>
+
       <!-- a) Hiển thị & Ngôn ngữ -->
       <div class="settings-group">
         <h3 class="settings-group-title" data-i18n="grpDisplay">Hiển thị &amp; Ngôn ngữ</h3>
@@ -333,9 +368,10 @@
         </div>
       </div>
 
-      <!-- b) Nạp đề & Quản lý dữ liệu -->
-      <div class="settings-group">
+      <!-- b) Nạp đề & Quản lý dữ liệu (CHỈ hiện với tài khoản Admin xác thực từ máy chủ) -->
+      <div class="settings-group" id="settings-admin-group" hidden>
         <h3 class="settings-group-title" data-i18n="grpImport">Nạp đề &amp; Dữ liệu</h3>
+        <div class="toolbar-row" style="margin-bottom:8px;"><a href="admin.html" class="btn btn-primary btn-sm">Mở trang Quản trị (admin.html) →</a></div>
         <div class="toolbar-row" style="margin-bottom: 8px;">
           <button type="button" class="btn btn-primary btn-sm" id="btn-open-import-modal" data-i18n="btnOpenImport">Mở trình nạp đề (.json)</button>
           <button type="button" class="btn btn-surface btn-sm" id="btn-export-json" data-i18n="btnExportAll">Xuất JSON tổng</button>
@@ -467,6 +503,9 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
-  <script src="app.js"></script>
+  <!-- Supabase SDK (cho chế độ Online/Offline + phân quyền thật) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script defer src="app.js"></script>
 </body>
 </html>

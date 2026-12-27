@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Quản trị — Vật Lý GDPT 2018</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .admin-wrap { max-width: 920px; margin: 24px auto 60px; padding: 0 16px; }
+    .admin-card { background: var(--surface, #fff); border: 1px solid var(--border, #e6e2d8); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+    .admin-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .admin-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .admin-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--border, #e6e2d8); border-radius: 10px; font-size: 0.88rem; }
+    .admin-item-meta { color: var(--text-muted); font-size: 0.78rem; margin-top: 2px; }
+    .admin-login-box { max-width: 420px; margin: 40px auto; }
+    .admin-badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .admin-status { margin-top: 10px; font-size: 0.86rem; color: var(--text-muted); }
+    @media (max-width: 640px) { .admin-item { flex-direction: column; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand brand-btn" style="text-decoration:none;">
+        <img src="assets/logo.png" alt="Logo Vật Lý" class="brand-logo" width="34" height="34" />
+        <span class="brand-title">Vật Lý · Admin</span>
+      </a>
+      <a href="index.html" class="btn btn-surface btn-sm">← Về trang học</a>
+    </div>
+  </header>
+
+  <main class="admin-wrap">
+    <!-- Màn hình đăng nhập Admin -->
+    <section id="admin-auth-view" class="admin-card admin-login-box">
+      <h2 style="margin:0 0 6px; font-size:1.25rem;">Đăng nhập Quản trị</h2>
+      <p style="margin:0 0 14px; font-size:0.86rem; color:var(--text-muted);">
+        Quyền Admin được xác thực trực tiếp trên máy chủ Supabase (RLS). Người dùng thường không thể đăng tải hay sửa dữ liệu.
+      </p>
+      <div class="filter-field" style="margin-bottom:10px;">
+        <label for="admin-email">Email Admin</label>
+        <input type="email" id="admin-email" class="text-input" autocomplete="email" placeholder="email@example.com" />
+      </div>
+      <div class="filter-field" style="margin-bottom:12px;">
+        <label for="admin-password">Mật khẩu</label>
+        <input type="password" id="admin-password" class="text-input" autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-admin-login" style="width:100%;">Đăng nhập Admin</button>
+      <div id="admin-auth-status" class="admin-status"></div>
+    </section>
+
+    <!-- Màn hình quản trị (chỉ hiện khi role === 'admin') -->
+    <section id="admin-panel-view" hidden>
+      <div class="admin-card" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <span class="admin-badge">Admin đã xác thực</span>
+          <div id="admin-user-label" style="font-size:0.88rem; margin-top:4px; color:var(--text-muted);"></div>
+        </div>
+        <button type="button" class="btn btn-surface btn-sm" id="btn-admin-logout">Đăng xuất</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="btn btn-primary btn-sm" data-admin-tab="questions">Quản lý câu hỏi</button>
+        <button type="button" class="btn btn-surface btn-sm" data-admin-tab="articles">Quản lý bài đọc</button>
+        <button type="button" class="btn btn-surface btn-sm" data-admin-tab="prompts">Prompt tách đề</button>
+      </div>
+
+      <!-- Tab 1: Câu hỏi -->
+      <div id="pane-questions" class="admin-card">
+        <h3 style="margin:0 0 8px;">Đăng câu hỏi lên kho chung (Supabase)</h3>
+        <div class="toolbar-row">
+          <label for="q-file-input" class="btn btn-surface btn-sm file-upload-label">
+            Chọn file .json
+            <input type="file" id="q-file-input" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-push-questions">Đẩy lên kho chung</button>
+        </div>
+        <textarea id="q-json-input" class="code-textarea" rows="8" placeholder='Dán mảng JSON câu hỏi [...] (có id, grade, chapterId, lessonId, category, type, question...)'></textarea>
+        <div id="q-status" class="admin-status"></div>
+
+        <h4 style="margin:18px 0 6px;">Câu hỏi đang có trên đám mây (<span id="cloud-q-count">0</span>)</h4>
+        <div id="cloud-q-list" class="admin-list"></div>
+      </div>
+
+      <!-- Tab 2: Bài đọc -->
+      <div id="pane-articles" class="admin-card" hidden>
+        <h3 style="margin:0 0 8px;">Đăng bài đọc Vật lý đời sống</h3>
+        <div class="toolbar-row">
+          <label for="a-file-input" class="btn btn-surface btn-sm file-upload-label">
+            Chọn file .json
+            <input type="file" id="a-file-input" accept=".json,application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-push-articles">Đẩy lên kho chung</button>
+        </div>
+        <textarea id="a-json-input" class="code-textarea" rows="8" placeholder='Dán mảng JSON bài đọc [...] (có id, topic, grade, chapterId, date, title, excerpt, paragraphs...)'></textarea>
+        <div id="a-status" class="admin-status"></div>
+
+        <h4 style="margin:18px 0 6px;">Bài đọc đang có trên đám mây (<span id="cloud-a-count">0</span>)</h4>
+        <div id="cloud-a-list" class="admin-list"></div>
+      </div>
+
+      <!-- Tab 3: Prompt tách đề -->
+      <div id="pane-prompts" class="admin-card" hidden>
+        <h3 style="margin:0 0 10px;">Prompt tách đề chuẩn JSON</h3>
+        <div class="prompt-mode-group">
+          <button type="button" class="mode-pill is-active" data-ap="full">Có đáp án &amp; lời giải</button>
+          <button type="button" class="mode-pill" data-ap="key-only">Chỉ bảng đáp án</button>
+          <button type="button" class="mode-pill" data-ap="no-key">Chưa có đáp án</button>
+        </div>
+        <textarea id="admin-prompt-box" class="extract-preview" rows="8" readonly style="margin-top:8px;"></textarea>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-admin-prompt" style="margin-top:10px;">Copy prompt</button>
+        <span id="ap-copy-status" class="admin-status" style="margin-left:8px;"></span>
+      </div>
+    </section>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script defer src="supabase-config.js"></script>
+  <script>
+    'use strict';
+    const PROMPTS = {
+      full: `Hãy trích xuất đề bài và đáp án trong tài liệu tôi gửi thành mảng JSON chuẩn KaTeX (chỉ trả về JSON):
+- Trắc nghiệm: id, grade (10/11/12), chapterId, chapterName, lessonId (tùy chọn), category ("bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"), level ("Phổ thông" | "HSG Thành phố"), type ("Trắc nghiệm"), province, question, options ({"A":"","B":"","C":"","D":""}), correctAnswer, steps, trap.
+- Tự luận: id, grade, chapterId, chapterName, lessonId, category, level, type ("Tự luận"), province, question, hints, steps, rubric, trap.
+- Giữ nguyên đáp án gốc; câu có hình chưa rõ thêm [Cần kiểm tra hình] ở đầu question.`,
+      'key-only': `Tài liệu gồm đề và bảng đáp án. Xuất mảng JSON chuẩn KaTeX (gồm lessonId và category):
+- Khóa cứng correctAnswer theo bảng đáp án, bổ sung steps + trap.
+- Nếu khác đáp án gốc thêm [Cần kiểm tra đáp án] ở đầu question.`,
+      'no-key': `Tài liệu chưa có đáp án. Xuất mảng JSON chuẩn KaTeX (gồm lessonId và category):
+- Tự giải chi tiết, điền correctAnswer / steps / rubric / trap và thêm nhãn [AI tự giải] ở đầu question.`
+    };
+
+    let sb = null;
+    const $ = (id) => document.getElementById(id);
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;' }[c]));
+    }
+
+    async function checkAdminSession() {
+      const cfg = window.VATLY_CLOUD_CONFIG;
+      if (!cfg || !cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+        $('admin-auth-status').textContent = 'Chưa cấu hình supabase-config.js (hãy điền supabaseUrl và supabaseAnonKey).';
+        return;
+      }
+      sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+      const { data } = await sb.auth.getSession();
+      const user = data && data.session ? data.session.user : null;
+      if (!user) return showAuthView('');
+      const { data: prof } = await sb.from('profiles').select('role').eq('id', user.id).maybeSingle();
+      if (!prof || prof.role !== 'admin') {
+        await sb.auth.signOut();
+        return showAuthView('Tài khoản này không có quyền Admin. Đã tự đăng xuất để bảo mật.');
+      }
+      $('admin-auth-view').hidden = true;
+      $('admin-panel-view').hidden = false;
+      $('admin-user-label').textContent = user.email || 'Admin';
+      loadCloudLists();
+    }
+
+    function showAuthView(msg) {
+      $('admin-auth-view').hidden = false;
+      $('admin-panel-view').hidden = true;
+      $('admin-auth-status').textContent = msg;
+    }
+
+    async function loadCloudLists() {
+      const [qRes, aRes] = await Promise.all([
+        sb.from('questions').select('id, grade, chapter_id, category, type, province, payload').order('updated_at', { ascending: false }),
+        sb.from('articles').select('id, topic, grade, date, title').order('date', { ascending: false })
+      ]);
+      const qs = qRes.data || [];
+      $('cloud-q-count').textContent = String(qs.length);
+      $('cloud-q-list').innerHTML = qs.length ? qs.map((q) => `
+        <div class="admin-item">
+          <div>
+            <strong>${esc(q.id)}</strong> · Lớp ${esc(q.grade)} · ${esc(q.chapter_id)} · ${esc(q.type)}
+            <div class="admin-item-meta">${esc((q.payload && q.payload.question || '').slice(0, 110))}...</div>
+          </div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" data-del-q="${esc(q.id)}">Xóa</button>
+        </div>
+      `).join('') : '<div class="admin-status">Chưa có câu hỏi nào trên đám mây (web vẫn dùng data/questions.json).</div>';
+
+      $('cloud-q-list').querySelectorAll('[data-del-q]').forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm('Xóa câu ' + b.dataset.delQ + ' khỏi đám mây?')) return;
+          const { error } = await sb.from('questions').delete().eq('id', b.dataset.delQ);
+          $('q-status').textContent = error ? 'Lỗi: ' + error.message : 'Đã xóa ' + b.dataset.delQ;
+          loadCloudLists();
+        };
+      });
+
+      const as = aRes.data || [];
+      $('cloud-a-count').textContent = String(as.length);
+      $('cloud-a-list').innerHTML = as.length ? as.map((a) => `
+        <div class="admin-item">
+          <div>
+            <strong>${esc(a.title)}</strong>
+            <div class="admin-item-meta">${esc(a.topic)} · Lớp ${esc(a.grade)} · ${esc(a.date || '')}</div>
+          </div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" data-del-a="${esc(a.id)}">Xóa</button>
+        </div>
+      `).join('') : '<div class="admin-status">Chưa có bài đọc nào trên đám mây (web vẫn dùng data/articles.json).</div>';
+
+      $('cloud-a-list').querySelectorAll('[data-del-a]').forEach((b) => {
+        b.onclick = async () => {
+          if (!confirm('Xóa bài "' + b.dataset.delA + '" khỏi đám mây?')) return;
+          const { error } = await sb.from('articles').delete().eq('id', b.dataset.delA);
+          $('a-status').textContent = error ? 'Lỗi: ' + error.message : 'Đã xóa ' + b.dataset.delA;
+          loadCloudLists();
+        };
+      });
+    }
+
+    function bindFileToTextarea(fileId, areaId) {
+      $(fileId).addEventListener('change', (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { $(areaId).value = String(r.result || ''); };
+        r.readAsText(f, 'utf-8');
+        e.target.value = '';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      $('admin-prompt-box').value = PROMPTS.full;
+      checkAdminSession();
+
+      $('btn-admin-login').onclick = async () => {
+        if (!sb) return checkAdminSession();
+        const email = $('admin-email').value.trim();
+        const password = $('admin-password').value;
+        $('admin-auth-status').textContent = 'Đang xác thực...';
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { $('admin-auth-status').textContent = 'Lỗi đăng nhập: ' + error.message; return; }
+        checkAdminSession();
+      };
+
+      $('btn-admin-logout').onclick = async () => {
+        if (sb) await sb.auth.signOut();
+        showAuthView('Đã đăng xuất.');
+      };
+
+      document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+        btn.onclick = () => {
+          const t = btn.dataset.adminTab;
+          document.querySelectorAll('[data-admin-tab]').forEach((b) => {
+            b.classList.toggle('btn-primary', b.dataset.adminTab === t);
+            b.classList.toggle('btn-surface', b.dataset.adminTab !== t);
+          });
+          $('pane-questions').hidden = t !== 'questions';
+          $('pane-articles').hidden = t !== 'articles';
+          $('pane-prompts').hidden = t !== 'prompts';
+        };
+      });
+
+      bindFileToTextarea('q-file-input', 'q-json-input');
+      bindFileToTextarea('a-file-input', 'a-json-input');
+
+      $('btn-push-questions').onclick = async () => {
+        try {
+          const parsed = JSON.parse($('q-json-input').value.trim());
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          const rows = arr.filter((q) => q && q.id && q.question).map((q) => ({
+            id: String(q.id),
+            grade: Number(q.grade) || 10,
+            chapter_id: String(q.chapterId || '10-1'),
+            lesson_id: q.lessonId ? String(q.lessonId) : null,
+            category: String(q.category || (q.level === 'HSG Thành phố' ? 'hsg' : 'bai_hoc')),
+            level: String(q.level || 'Phổ thông'),
+            type: String(q.type || 'Trắc nghiệm'),
+            province: String(q.province || ''),
+            payload: q,
+            updated_at: new Date().toISOString()
+          }));
+          if (!rows.length) throw new Error('Không tìm thấy câu hỏi hợp lệ.');
+          const { error } = await sb.from('questions').upsert(rows, { onConflict: 'id' });
+          $('q-status').textContent = error ? 'Lỗi: ' + error.message : `Đã đẩy ${rows.length} câu hỏi lên kho chung!`;
+          if (!error) loadCloudLists();
+        } catch (err) {
+          $('q-status').textContent = 'Lỗi JSON: ' + err.message;
+        }
+      };
+
+      $('btn-push-articles').onclick = async () => {
+        try {
+          const parsed = JSON.parse($('a-json-input').value.trim());
+          const arr = Array.isArray(parsed) ? parsed : [parsed];
+          const rows = arr.filter((a) => a && a.id && a.title).map((a) => ({
+            id: String(a.id),
+            topic: String(a.topic || 'Cơ học'),
+            grade: Number(a.grade) || 10,
+            chapter_id: String(a.chapterId || '10-1'),
+            date: a.date || new Date().toISOString().slice(0, 10),
+            title: String(a.title),
+            excerpt: String(a.excerpt || ''),
+            source_url: a.sourceUrl || null,
+            payload: a,
+            updated_at: new Date().toISOString()
+          }));
+          if (!rows.length) throw new Error('Không tìm thấy bài đọc hợp lệ.');
+          const { error } = await sb.from('articles').upsert(rows, { onConflict: 'id' });
+          $('a-status').textContent = error ? 'Lỗi: ' + error.message : `Đã đẩy ${rows.length} bài đọc lên kho chung!`;
+          if (!error) loadCloudLists();
+        } catch (err) {
+          $('a-status').textContent = 'Lỗi JSON: ' + err.message;
+        }
+      };
+
+      document.querySelectorAll('[data-ap]').forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll('[data-ap]').forEach((p) => p.classList.toggle('is-active', p === b));
+          $('admin-prompt-box').value = PROMPTS[b.dataset.ap];
+        };
+      });
+
+      $('btn-copy-admin-prompt').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('admin-prompt-box').value);
+          $('ap-copy-status').textContent = 'Đã copy!';
+        } catch {
+          $('ap-copy-status').textContent = 'Hãy bôi đen và copy thủ công.';
+        }
+      };
+    });
+  </script>
+</body>
+</html>
