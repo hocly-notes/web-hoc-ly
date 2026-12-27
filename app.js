@@ -6,11 +6,14 @@ const STORAGE_KEYS = {
   CUSTOM_QUESTIONS: 'hocly_custom_questions_v1',
   ESSAY_DRAFTS: 'hocly_essay_drafts_v1',
   GRADED_IDS: 'hocly_graded_ids_v1',
-  STREAK: 'hocly_streak_v1'
+  STREAK: 'hocly_streak_v1',
+  LEARNED_LESSONS: 'vatly_learned_lessons_v1',
+  REVIEW_META: 'vatly_review_meta_v1'
 };
 
 const I18N = {
   vi: {
+    brandTitle: 'Vật Lý',
     navHome: 'Trang chủ',
     navTheory: 'Lý thuyết',
     navPractice: 'Luyện tập',
@@ -63,6 +66,7 @@ const I18N = {
     btnWipe: 'Xóa dữ liệu cục bộ'
   },
   en: {
+    brandTitle: 'Physics',
     navHome: 'Home',
     navTheory: 'Theory',
     navPractice: 'Practice',
@@ -122,6 +126,7 @@ const SAMPLE_IMPORT_JSON = [
     grade: 10,
     chapterId: '10-3',
     chapterName: 'Động lực học',
+    lessonId: '10-3-2',
     category: 'bai_hoc',
     level: 'Phổ thông',
     type: 'Trắc nghiệm',
@@ -143,8 +148,8 @@ const SAMPLE_IMPORT_JSON = [
 
 const EXTRACT_PROMPTS = {
   full: `Hãy trích xuất đề bài và đáp án trong tài liệu tôi gửi thành mảng JSON chuẩn KaTeX (chỉ trả về JSON, không thêm chữ thừa):
-- Trắc nghiệm: id, grade (10/11/12), chapterId (vd "10-2", "11-1", "12-1"), chapterName, category ("bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"), level ("Phổ thông" hoặc "HSG Thành phố"), type ("Trắc nghiệm"), province, question, options ({"A":"","B":"","C":"","D":""}), correctAnswer, steps (mảng lời giải), trap.
-- Tự luận: id, grade, chapterId, chapterName, category, level, type ("Tự luận"), province, question, hints, steps, rubric, trap.
+- Trắc nghiệm: id, grade (10/11/12), chapterId (vd "10-2", "11-1", "12-1"), chapterName, lessonId (tùy chọn, vd "10-2-3"), category ("bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"), level ("Phổ thông" hoặc "HSG Thành phố"), type ("Trắc nghiệm"), province, question, options ({"A":"","B":"","C":"","D":""}), correctAnswer, steps (mảng lời giải), trap.
+- Tự luận: id, grade, chapterId, chapterName, lessonId (tùy chọn), category, level, type ("Tự luận"), province, question, hints, steps, rubric, trap.
 - Giữ nguyên đáp án gốc. Câu có hình/đồ thị đọc chưa rõ thì thêm [Cần kiểm tra hình] ở đầu question.`,
 
   'key-only': `Tài liệu tôi gửi gồm đề và bảng đáp án (không có lời giải chi tiết). Hãy xuất mảng JSON chuẩn KaTeX (có trường category: "bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"):
@@ -179,6 +184,8 @@ const state = {
   articleTopic: 'all',
   activeTab: 'home',
   selectedChapterId: '10-2',
+  selectedLessonId: '10-2-1',
+  expandedChapterIds: new Set(['10-2']),
   mobileTheoryGrade: 10,
   track: 'bai_hoc', // 'bai_hoc' | 'tong_chuong' | 'exam' | 'hsg'
   examSub: 'all',   // 'all' | 'giua_ki' | 'cuoi_ki'
@@ -189,15 +196,20 @@ const state = {
   promptMode: 'full',
   pendingImport: null,
   wipeArmed: false,
+  statusFilter: 'all',
+  shuffleOrder: null,
   filters: {
     grade: 'all',
     chapterId: 'all',
+    lessonId: 'all',
     level: 'all',
     type: 'all',
     province: 'all',
     reviewOnly: false
   },
   reviewIds: new Set(),
+  reviewMeta: {},
+  learnedLessons: new Set(),
   gradedIds: new Set(),
   streak: { count: 0, lastDate: '' },
   mcqSelections: {},
@@ -366,7 +378,7 @@ function setupReminderCheck() {
       if (last === todayKey()) return;
       sessionStorage.setItem('hocly_last_reminded', todayKey());
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('Học Lý GDPT 2018', { body: 'Đến giờ ôn tập Vật lý hôm nay rồi!' });
+        new Notification('Vật Lý GDPT 2018', { body: 'Đến giờ ôn tập Vật lý hôm nay rồi!' });
       } else {
         showToast('Đến giờ ôn tập Vật lý hôm nay rồi!');
       }
@@ -388,7 +400,7 @@ function downloadReminderIcs() {
     `DTSTART:${ymd}T${hh}${mm}00`,
     `DTEND:${ymd}T${endH}${mm}00`,
     'RRULE:FREQ=DAILY',
-    'SUMMARY:Ôn tập Vật lý (Học Lý)',
+    'SUMMARY:Ôn tập Vật lý (Vật Lý)',
     'DESCRIPTION:Dành 15-30 phút ôn lý thuyết và luyện tập câu hỏi cần ôn lại.',
     'END:VEVENT',
     'END:VCALENDAR'
@@ -456,6 +468,125 @@ function switchTab(tabName) {
   else if (tabName === 'home') renderHomeStats();
 }
 
+
+function findLessonMeta(chapterId, lessonId) {
+  const ch = findChapterMeta(chapterId);
+  if (!ch || !Array.isArray(ch.lessons)) return null;
+  return ch.lessons.find((l) => l.id === lessonId) || null;
+}
+
+function getAllLessonsFlat() {
+  const out = [];
+  if (!state.chaptersData) return out;
+  state.chaptersData.grades.forEach((g) => {
+    g.chapters.forEach((ch) => {
+      (ch.lessons || []).forEach((l) => {
+        out.push({ grade: g.grade, chapterId: ch.id, chapterOrder: ch.order, chapterName: ch.name, lesson: l });
+      });
+    });
+  });
+  return out;
+}
+
+function getQuestionStatus(q) {
+  if (state.mcqGraded[q.id]) {
+    return state.mcqSelections[q.id] === q.correctAnswer ? 'correct' : 'wrong';
+  }
+  const meta = state.reviewMeta[q.id];
+  if (meta && meta.lastResult === 'wrong') return 'wrong';
+  if (state.gradedIds.has(q.id)) return 'graded';
+  return 'unseen';
+}
+
+function isQuestionDue(qId) {
+  const meta = state.reviewMeta[qId];
+  if (!meta || !meta.nextReviewAt) return false;
+  return Date.now() >= meta.nextReviewAt;
+}
+
+function recordSpacedRepetition(qId, isCorrect) {
+  const prev = state.reviewMeta[qId] || { wrongCount: 0, intervalDays: 1, nextReviewAt: 0, lastResult: '' };
+  const DAY = 86400000;
+  if (isCorrect) {
+    const nextInterval = prev.intervalDays >= 3 ? 7 : 3;
+    state.reviewMeta[qId] = {
+      wrongCount: prev.wrongCount || 0,
+      intervalDays: nextInterval,
+      nextReviewAt: Date.now() + nextInterval * DAY,
+      lastResult: 'correct'
+    };
+  } else {
+    state.reviewMeta[qId] = {
+      wrongCount: (prev.wrongCount || 0) + 1,
+      intervalDays: 1,
+      nextReviewAt: Date.now() + 1 * DAY,
+      lastResult: 'wrong'
+    };
+  }
+  saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
+}
+
+function markForReviewMeta(qId) {
+  const prev = state.reviewMeta[qId] || { wrongCount: 0, intervalDays: 1, nextReviewAt: 0, lastResult: '' };
+  state.reviewMeta[qId] = {
+    ...prev,
+    intervalDays: 1,
+    nextReviewAt: Date.now(),
+    lastResult: prev.lastResult || 'review'
+  };
+  saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
+}
+
+function computeProgress(chapterId = null) {
+  const allLessons = getAllLessonsFlat();
+  const scopedLessons = chapterId ? allLessons.filter((x) => x.chapterId === chapterId) : allLessons;
+  const totalLessons = scopedLessons.length;
+  const learnedCount = scopedLessons.filter((x) => state.learnedLessons.has(x.lesson.id)).length;
+  const lessonPct = totalLessons ? Math.round((learnedCount / totalLessons) * 100) : 0;
+
+  const scopedQuestions = chapterId
+    ? state.questions.filter((q) => q.chapterId === chapterId)
+    : state.questions;
+  const totalQ = scopedQuestions.length;
+  const correctQ = scopedQuestions.filter((q) => {
+    if (state.mcqGraded[q.id]) return state.mcqSelections[q.id] === q.correctAnswer;
+    const meta = state.reviewMeta[q.id];
+    return meta && meta.lastResult === 'correct';
+  }).length;
+  return { totalLessons, learnedCount, lessonPct, totalQ, correctQ };
+}
+
+function updateLessonFilterOptions() {
+  const wrap = document.getElementById('filter-lesson-wrap');
+  const select = document.getElementById('filter-lesson');
+  if (!wrap || !select) return;
+  const chId = state.filters.chapterId;
+  const ch = chId !== 'all' ? findChapterMeta(chId) : null;
+  if (!ch || !Array.isArray(ch.lessons) || !ch.lessons.length) {
+    wrap.hidden = true;
+    state.filters.lessonId = 'all';
+    select.innerHTML = '<option value="all">Tất cả bài</option>';
+    return;
+  }
+  const prev = state.filters.lessonId;
+  select.innerHTML = '<option value="all">Tất cả bài</option>';
+  ch.lessons.forEach((l) => {
+    const opt = document.createElement('option');
+    opt.value = l.id;
+    opt.textContent = `Bài ${l.number}: ${l.title}`;
+    select.appendChild(opt);
+  });
+  state.filters.lessonId = ch.lessons.some((l) => l.id === prev) ? prev : 'all';
+  select.value = state.filters.lessonId;
+  wrap.hidden = false;
+}
+
+function closeAllOverlays() {
+  if (typeof closeSettings === 'function') closeSettings();
+  if (typeof closeArticleDrawer === 'function') closeArticleDrawer();
+  if (typeof closeImportModal === 'function') closeImportModal();
+}
+
 /* Tab Trang chủ */
 function renderHomeStats() {
   const name = (state.prefs.nickname || '').trim();
@@ -467,6 +598,14 @@ function renderHomeStats() {
   document.getElementById('stat-graded').textContent = String(state.gradedIds.size);
   document.getElementById('stat-review').textContent = String(state.reviewIds.size);
   document.getElementById('stat-streak').textContent = String(state.streak.count || 0);
+
+  const prog = computeProgress();
+  const lEl = document.getElementById('home-progress-lessons');
+  const qEl = document.getElementById('home-progress-questions');
+  const bEl = document.getElementById('home-progress-bar');
+  if (lEl) lEl.textContent = isEn ? `${prog.lessonPct}% lessons done` : `${prog.lessonPct}% bài đã học (${prog.learnedCount}/${prog.totalLessons})`;
+  if (qEl) qEl.textContent = isEn ? `${prog.correctQ}/${prog.totalQ} correct` : `${prog.correctQ} / ${prog.totalQ} câu đúng`;
+  if (bEl) bEl.style.width = `${prog.lessonPct}%`;
 }
 
 function renderDailyQuestion() {
@@ -570,20 +709,47 @@ function syncMobileGradeChips() {
 function renderTheoryRoadmap() {
   const roadmapEl = document.getElementById('theory-roadmap');
   if (!state.chaptersData) return;
-  const availableIds = new Set(state.theoryList.map((t) => t.chapterId));
 
   roadmapEl.innerHTML = state.chaptersData.grades
     .map((gradeObj) => {
       const isMobileActive = Number(gradeObj.grade) === Number(state.mobileTheoryGrade);
       const chaptersHtml = gradeObj.chapters
         .map((ch) => {
-          const hasTheory = availableIds.has(ch.id);
+          const theoryObj = state.theoryList.find((t) => t.chapterId === ch.id);
+          const hasTheory = Boolean(theoryObj);
+          const isExpanded = state.expandedChapterIds.has(ch.id);
           const isSelected = state.selectedChapterId === ch.id;
+          const lessons = Array.isArray(ch.lessons) ? ch.lessons : [];
+          const lessonsHtml = isExpanded && lessons.length
+            ? `<div class="roadmap-lessons">
+                ${lessons
+                  .map((l) => {
+                    const isLessonActive = isSelected && state.selectedLessonId === l.id;
+                    const isLearned = state.learnedLessons.has(l.id);
+                    const hasLessonTheory = Boolean(theoryObj && theoryObj.lessons && theoryObj.lessons[l.id]);
+                    const dotClass = isLearned ? 'is-learned' : (hasLessonTheory ? 'has-content' : '');
+                    return `
+                      <button type="button" class="roadmap-lesson-btn ${isLessonActive ? 'is-active' : ''}" data-chapter-id="${escapeHtml(ch.id)}" data-lesson-id="${escapeHtml(l.id)}">
+                        <span>Bài ${l.number}: ${escapeHtml(l.title)}</span>
+                        <span class="lesson-dot ${dotClass}" title="${isLearned ? 'Đã học' : (hasLessonTheory ? 'Có nội dung' : 'Chưa gắn nội dung')}"></span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+               </div>`
+            : '';
+
           return `
-            <button type="button" class="chapter-item ${isSelected ? 'is-selected' : ''}" data-chapter-id="${escapeHtml(ch.id)}">
-              <span>${ch.order}. ${escapeHtml(ch.name)}</span>
-              ${hasTheory ? '<span class="chapter-dot" title="Có tóm tắt"></span>' : ''}
-            </button>
+            <div class="roadmap-chapter-group">
+              <button type="button" class="chapter-item roadmap-item ${isSelected ? 'is-selected' : ''} ${isExpanded ? 'is-expanded' : ''}" data-chapter-id="${escapeHtml(ch.id)}" aria-expanded="${isExpanded}">
+                <span class="roadmap-item-main">
+                  ${lessons.length ? '<span class="roadmap-chevron" aria-hidden="true">▸</span>' : ''}
+                  <span>${ch.order}. ${escapeHtml(ch.name)}</span>
+                </span>
+                ${hasTheory ? '<span class="chapter-dot" title="Có tóm tắt"></span>' : ''}
+              </button>
+              ${lessonsHtml}
+            </div>
           `;
         })
         .join('');
@@ -598,8 +764,38 @@ function renderTheoryRoadmap() {
 
   roadmapEl.querySelectorAll('.chapter-item').forEach((btn) => {
     btn.addEventListener('click', () => {
-      state.selectedChapterId = btn.dataset.chapterId;
-      const meta = findChapterMeta(state.selectedChapterId);
+      const chId = btn.dataset.chapterId;
+      const meta = findChapterMeta(chId);
+      if (state.expandedChapterIds.has(chId) && state.selectedChapterId === chId) {
+        state.expandedChapterIds.delete(chId);
+      } else {
+        state.expandedChapterIds.add(chId);
+      }
+      state.selectedChapterId = chId;
+      if (meta && Array.isArray(meta.lessons) && meta.lessons.length) {
+        const keepLesson = meta.lessons.some((l) => l.id === state.selectedLessonId);
+        if (!keepLesson) state.selectedLessonId = meta.lessons[0].id;
+      } else {
+        state.selectedLessonId = null;
+      }
+      if (meta) state.mobileTheoryGrade = meta.grade;
+      syncMobileGradeChips();
+      renderTheoryRoadmap();
+      renderTheoryDetail();
+      if (window.innerWidth <= 768 && (!meta || !meta.lessons || !meta.lessons.length)) {
+        document.getElementById('theory-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  roadmapEl.querySelectorAll('.roadmap-lesson-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const chId = btn.dataset.chapterId;
+      const lId = btn.dataset.lessonId;
+      const meta = findChapterMeta(chId);
+      state.selectedChapterId = chId;
+      state.selectedLessonId = lId;
+      state.expandedChapterIds.add(chId);
       if (meta) state.mobileTheoryGrade = meta.grade;
       syncMobileGradeChips();
       renderTheoryRoadmap();
@@ -621,7 +817,28 @@ function renderTheoryDetail() {
     return;
   }
 
-  const videos = theory && Array.isArray(theory.videos) ? theory.videos : [];
+  const lessons = Array.isArray(chMeta.lessons) ? chMeta.lessons : [];
+  const lessonMeta = state.selectedLessonId ? findLessonMeta(chMeta.id, state.selectedLessonId) : (lessons[0] || null);
+  if (lessonMeta && state.selectedLessonId !== lessonMeta.id) {
+    state.selectedLessonId = lessonMeta.id;
+  }
+  const lessonTheory = (theory && theory.lessons && lessonMeta && theory.lessons[lessonMeta.id]) ? theory.lessons[lessonMeta.id] : null;
+
+  const prog = computeProgress(chMeta.id);
+  const progressHtml = `
+    <div class="mini-progress" style="margin-top:10px;">
+      <div class="mini-progress-head">
+        <span>Tiến độ chương: ${prog.lessonPct}% bài đã học (${prog.learnedCount}/${prog.totalLessons})</span>
+        <span>${prog.correctQ}/${prog.totalQ} câu đúng</span>
+      </div>
+      <div class="mini-progress-track">
+        <div class="mini-progress-bar" style="width:${prog.lessonPct}%;"></div>
+      </div>
+    </div>
+  `;
+
+  const activeData = lessonTheory || theory || null;
+  const videos = activeData && Array.isArray(activeData.videos) ? activeData.videos : [];
   const videoSectionHtml = videos.length
     ? `<div class="video-list">
         ${videos
@@ -638,24 +855,53 @@ function renderTheoryDetail() {
        </div>`
     : `<div class="video-placeholder">Chưa gắn video — thêm <code>youtubeId</code> vào <code>data/theory.json</code>.</div>`;
 
-  if (!theory) {
+  const headerTitle = lessonMeta ? `Bài ${lessonMeta.number}: ${lessonMeta.title}` : chMeta.name;
+  const headerKicker = lessonMeta
+    ? `Lớp ${chMeta.grade} · Chương ${chMeta.order}: ${chMeta.name}`
+    : `Lớp ${chMeta.grade} · Chương ${chMeta.order}`;
+
+  const isLearned = lessonMeta ? state.learnedLessons.has(lessonMeta.id) : false;
+
+  const flat = getAllLessonsFlat();
+  const flatIdx = lessonMeta ? flat.findIndex((x) => x.lesson.id === lessonMeta.id) : -1;
+  const prevItem = flatIdx > 0 ? flat[flatIdx - 1] : null;
+  const nextItem = flatIdx >= 0 && flatIdx < flat.length - 1 ? flat[flatIdx + 1] : null;
+
+  const lessonNavHtml = lessonMeta
+    ? `<div class="theory-lesson-nav">
+        <button type="button" class="btn btn-surface btn-sm" id="btn-prev-lesson" ${prevItem ? '' : 'disabled'}>← ${prevItem ? `Bài ${prevItem.lesson.number}: ${escapeHtml(prevItem.lesson.title)}` : 'Bài trước'}</button>
+        <button type="button" class="btn btn-surface btn-sm" id="btn-next-lesson" ${nextItem ? '' : 'disabled'}>${nextItem ? `Bài ${nextItem.lesson.number}: ${escapeHtml(nextItem.lesson.title)}` : 'Bài tiếp'} →</button>
+      </div>`
+    : '';
+
+  const actionsHtml = `
+    <div class="theory-lesson-actions">
+      ${lessonMeta ? `<button type="button" class="btn btn-surface btn-sm btn-learned ${isLearned ? 'is-learned' : ''}" id="btn-toggle-learned">${isLearned ? 'Đã học ✓' : 'Đánh dấu đã học bài này'}</button>` : '<span></span>'}
+      <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">${lessonMeta ? 'Luyện tập bài này →' : 'Luyện tập chương này →'}</button>
+    </div>
+    ${lessonNavHtml}
+  `;
+
+  if (!activeData) {
     detailEl.innerHTML = `
       <div class="theory-detail-header">
-        <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
-        <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
+        <div class="theory-kicker">${escapeHtml(headerKicker)}</div>
+        <h3 class="theory-detail-title">${escapeHtml(headerTitle)}</h3>
+        ${progressHtml}
       </div>
       <h4 class="theory-subhead" style="margin-top:0;">Video bài giảng</h4>
       ${videoSectionHtml}
       <div class="empty-state" style="margin-top:16px;">
-        Chưa có thẻ lý thuyết cho chương này. Hiện có sẵn ở: Động học (10), Dao động (11), Vật lí nhiệt (12).
+        Chưa có thẻ lý thuyết cho bài này. Hiện có sẵn ở: Động học (10), Dao động (11), Vật lí nhiệt (12).
       </div>
-      <div class="theory-cta-row">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện tập chương này →</button>
-      </div>
+      ${actionsHtml}
     `;
   } else {
-    const shortNotesHtml = (theory.shortNotes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join('');
-    const formulasHtml = (theory.formulas || [])
+    const shortNotes = activeData.shortNotes || [];
+    const formulas = activeData.formulas || [];
+    const traps = activeData.commonTraps || activeData.traps || [];
+    const shortNotesHtml = shortNotes.map((n) => `<li>${escapeHtml(n)}</li>`).join('');
+    const formulasHtml = formulas
       .map(
         (f) => `
         <div class="formula-card">
@@ -664,13 +910,14 @@ function renderTheoryDetail() {
         </div>`
       )
       .join('');
-    const trapsHtml = (theory.traps || []).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+    const trapsHtml = traps.map((t) => `<li>${escapeHtml(t)}</li>`).join('');
 
     detailEl.innerHTML = `
       <div class="theory-detail-header">
-        <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
-        <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
-        <p class="theory-summary">${escapeHtml(theory.summary)}</p>
+        <div class="theory-kicker">${escapeHtml(headerKicker)}</div>
+        <h3 class="theory-detail-title">${escapeHtml(headerTitle)}</h3>
+        ${!lessonTheory && theory && theory.summary ? `<p class="theory-summary">${escapeHtml(theory.summary)}</p>` : ''}
+        ${progressHtml}
       </div>
 
       <h4 class="theory-subhead" style="margin-top:0;">Video bài giảng</h4>
@@ -678,18 +925,55 @@ function renderTheoryDetail() {
 
       ${shortNotesHtml ? `<h4 class="theory-subhead">Lý thuyết ngắn</h4><ul class="short-notes-list">${shortNotesHtml}</ul>` : ''}
 
-      <h4 class="theory-subhead">Tóm tắt công thức</h4>
-      <div class="formula-list">${formulasHtml}</div>
+      ${formulasHtml ? `<h4 class="theory-subhead">Tóm tắt công thức</h4><div class="formula-list">${formulasHtml}</div>` : ''}
 
-      <div class="theory-traps">
-        <h4>Bẫy thường gặp</h4>
-        <ul>${trapsHtml}</ul>
-      </div>
+      ${trapsHtml ? `<div class="theory-traps"><h4>Bẫy thường gặp</h4><ul>${trapsHtml}</ul></div>` : ''}
 
-      <div class="theory-cta-row">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện tập chương này →</button>
-      </div>
+      ${actionsHtml}
     `;
+  }
+
+  const toggleLearnedBtn = document.getElementById('btn-toggle-learned');
+  if (toggleLearnedBtn && lessonMeta) {
+    toggleLearnedBtn.addEventListener('click', () => {
+      if (state.learnedLessons.has(lessonMeta.id)) {
+        state.learnedLessons.delete(lessonMeta.id);
+      } else {
+        state.learnedLessons.add(lessonMeta.id);
+        recordStudyActivity();
+      }
+      saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+      renderTheoryRoadmap();
+      renderTheoryDetail();
+      renderHomeStats();
+    });
+  }
+
+  const prevLessonBtn = document.getElementById('btn-prev-lesson');
+  if (prevLessonBtn && prevItem) {
+    prevLessonBtn.addEventListener('click', () => {
+      state.selectedChapterId = prevItem.chapterId;
+      state.selectedLessonId = prevItem.lesson.id;
+      state.expandedChapterIds.add(prevItem.chapterId);
+      state.mobileTheoryGrade = prevItem.grade;
+      syncMobileGradeChips();
+      renderTheoryRoadmap();
+      renderTheoryDetail();
+      document.getElementById('theory-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  const nextLessonBtn = document.getElementById('btn-next-lesson');
+  if (nextLessonBtn && nextItem) {
+    nextLessonBtn.addEventListener('click', () => {
+      state.selectedChapterId = nextItem.chapterId;
+      state.selectedLessonId = nextItem.lesson.id;
+      state.expandedChapterIds.add(nextItem.chapterId);
+      state.mobileTheoryGrade = nextItem.grade;
+      syncMobileGradeChips();
+      renderTheoryRoadmap();
+      renderTheoryDetail();
+      document.getElementById('theory-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
   }
 
   // Lazy-load YouTube iframe (chỉ tải khi người dùng bấm xem)
@@ -723,6 +1007,11 @@ function renderTheoryDetail() {
       updateChapterFilterOptions();
       state.filters.chapterId = chMeta.id;
       document.getElementById('filter-chapter').value = chMeta.id;
+      updateLessonFilterOptions();
+      state.filters.lessonId = lessonMeta ? lessonMeta.id : 'all';
+      const lSel = document.getElementById('filter-lesson');
+      if (lSel) lSel.value = state.filters.lessonId;
+      state.statusFilter = 'all';
       state.filters.reviewOnly = false;
       state.focusIndex = 0;
       switchTab('practice');
@@ -814,8 +1103,9 @@ function populateProvinceFilter() {
 
 function getFilteredQuestions() {
   const f = state.filters;
-  return state.questions.filter((q) => {
-    if (!f.reviewOnly) {
+  const activeReview = f.reviewOnly || state.statusFilter === 'review';
+  const list = state.questions.filter((q) => {
+    if (!activeReview && state.statusFilter !== 'wrong') {
       const cat = resolveCategory(q);
       if (state.track === 'exam') {
         if (state.examSub === 'all' && cat !== 'giua_ki' && cat !== 'cuoi_ki') return false;
@@ -826,12 +1116,29 @@ function getFilteredQuestions() {
     }
     if (f.grade !== 'all' && String(q.grade) !== String(f.grade)) return false;
     if (f.chapterId !== 'all' && q.chapterId !== f.chapterId) return false;
+    if (f.lessonId && f.lessonId !== 'all' && q.lessonId !== f.lessonId) return false;
     if (f.level !== 'all' && q.level !== f.level) return false;
     if (f.type !== 'all' && q.type !== f.type) return false;
     if (f.province !== 'all' && q.province !== f.province) return false;
-    if (f.reviewOnly && !state.reviewIds.has(q.id)) return false;
+    if (activeReview && !state.reviewIds.has(q.id)) return false;
+    if (state.statusFilter === 'unseen' && getQuestionStatus(q) !== 'unseen') return false;
+    if (state.statusFilter === 'wrong' && getQuestionStatus(q) !== 'wrong') return false;
     return true;
   });
+
+  if (activeReview) {
+    list.sort((a, b) => {
+      const dueA = isQuestionDue(a.id) ? 1 : 0;
+      const dueB = isQuestionDue(b.id) ? 1 : 0;
+      if (dueB !== dueA) return dueB - dueA;
+      const wA = (state.reviewMeta[a.id] && state.reviewMeta[a.id].wrongCount) || 0;
+      const wB = (state.reviewMeta[b.id] && state.reviewMeta[b.id].wrongCount) || 0;
+      return wB - wA;
+    });
+  } else if (state.shuffleOrder) {
+    list.sort((a, b) => (state.shuffleOrder[a.id] || 0) - (state.shuffleOrder[b.id] || 0));
+  }
+  return list;
 }
 
 function updateFilterBadges() {
@@ -842,7 +1149,21 @@ function updateFilterBadges() {
   reviewBtn.classList.toggle('is-active', state.filters.reviewOnly);
   reviewBtn.setAttribute('aria-pressed', String(state.filters.reviewOnly));
 
-  const activeKeys = ['grade', 'chapterId', 'level', 'type', 'province'].filter((k) => state.filters[k] !== 'all');
+  const unseenCount = state.questions.filter((q) => getQuestionStatus(q) === 'unseen').length;
+  const wrongCount = state.questions.filter((q) => getQuestionStatus(q) === 'wrong').length;
+  const unseenEl = document.getElementById('unseen-count-val');
+  const wrongEl = document.getElementById('wrong-count-val');
+  const retryBtn = document.getElementById('btn-retry-wrong');
+  if (unseenEl) unseenEl.textContent = String(unseenCount);
+  if (wrongEl) wrongEl.textContent = String(wrongCount);
+  if (retryBtn) retryBtn.hidden = wrongCount === 0;
+  document.querySelectorAll('[data-status-filter]').forEach((b) => {
+    const sf = b.dataset.statusFilter;
+    const isAct = sf === state.statusFilter || (sf === 'review' && state.filters.reviewOnly);
+    b.classList.toggle('is-active', isAct);
+  });
+
+  const activeKeys = ['grade', 'chapterId', 'lessonId', 'level', 'type', 'province'].filter((k) => state.filters[k] !== 'all');
   const badge = document.getElementById('active-filter-badge');
   badge.textContent = String(activeKeys.length);
   badge.hidden = activeKeys.length === 0;
@@ -897,7 +1218,9 @@ function gradeMcqQuestion(q) {
   state.mcqGraded[q.id] = true;
   state.gradedIds.add(q.id);
   saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
-  if (chosen !== q.correctAnswer) {
+  const isCorrect = chosen === q.correctAnswer;
+  recordSpacedRepetition(q.id, isCorrect);
+  if (!isCorrect) {
     state.reviewIds.add(q.id);
     saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
   }
@@ -956,6 +1279,10 @@ function buildQuestionCardHtml(q) {
   const metaParts = [`Lớp ${q.grade}`];
   if (chMeta) metaParts.push(chMeta.name);
   else if (q.chapterName) metaParts.push(q.chapterName);
+  if (q.lessonId) {
+    const lm = findLessonMeta(q.chapterId, q.lessonId);
+    if (lm) metaParts.push(`Bài ${lm.number}`);
+  }
   if (q.level) metaParts.push(q.level);
   if (q.province) metaParts.push(q.province);
 
@@ -1551,9 +1878,11 @@ function bindEvents() {
       gradedIds: Array.from(state.gradedIds),
       streak: state.streak,
       essayDrafts: state.essayDrafts,
-      customQuestions: state.customQuestions
-    }, 'hocly-backup.json');
-    showToast('Đã xuất file sao lưu hocly-backup.json');
+      customQuestions: state.customQuestions,
+      learnedLessons: Array.from(state.learnedLessons),
+      reviewMeta: state.reviewMeta
+    }, 'vatly-backup.json');
+    showToast('Đã xuất file sao lưu vatly-backup.json');
   });
 
   document.getElementById('input-restore-progress').addEventListener('change', (e) => {
@@ -1569,7 +1898,11 @@ function bindEvents() {
         if (data.streak) state.streak = data.streak;
         if (data.essayDrafts) state.essayDrafts = data.essayDrafts;
         if (Array.isArray(data.customQuestions)) state.customQuestions = data.customQuestions;
+        if (Array.isArray(data.learnedLessons)) state.learnedLessons = new Set(data.learnedLessons);
+        if (data.reviewMeta && typeof data.reviewMeta === 'object') state.reviewMeta = data.reviewMeta;
 
+        saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+        saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
         saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
         saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
         saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
@@ -1679,6 +2012,82 @@ function bindEvents() {
     const ok = await copyText(EXTRACT_PROMPTS[state.promptMode]);
     showToast(ok ? 'Đã copy prompt tách đề' : 'Không copy được');
   });
+
+  // v4: Brand logo click -> Home & scroll top
+  const brandBtn = document.getElementById('btn-brand-home');
+  if (brandBtn) {
+    brandBtn.addEventListener('click', () => {
+      closeAllOverlays();
+      switchTab('home');
+      window.scrollTo({ top: 0, behavior: state.prefs.reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+
+  // v4: Chapter filter change updates lesson dropdown
+  const chSelect = document.getElementById('filter-chapter');
+  if (chSelect) {
+    chSelect.addEventListener('change', () => {
+      state.filters.lessonId = 'all';
+      updateLessonFilterOptions();
+    });
+  }
+  const lessonSelect = document.getElementById('filter-lesson');
+  if (lessonSelect) {
+    lessonSelect.addEventListener('change', (e) => {
+      state.filters.lessonId = e.target.value;
+      state.focusIndex = 0;
+      renderQuestions();
+    });
+  }
+
+  // v4: Quick review pills
+  document.querySelectorAll('[data-status-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const sf = btn.dataset.statusFilter;
+      state.statusFilter = sf;
+      state.filters.reviewOnly = sf === 'review';
+      state.focusIndex = 0;
+      renderQuestions();
+    });
+  });
+
+  // v4: Retry wrong questions button
+  const retryWrongBtn = document.getElementById('btn-retry-wrong');
+  if (retryWrongBtn) {
+    retryWrongBtn.addEventListener('click', () => {
+      const wrongQs = state.questions.filter((q) => getQuestionStatus(q) === 'wrong');
+      if (!wrongQs.length) return;
+      wrongQs.forEach((q) => {
+        delete state.mcqSelections[q.id];
+        delete state.mcqGraded[q.id];
+      });
+      state.statusFilter = 'wrong';
+      state.filters.reviewOnly = false;
+      state.focusIndex = 0;
+      renderQuestions();
+      showToast(`Sẵn sàng làm lại ${wrongQs.length} câu sai`);
+    });
+  }
+
+  // v4: Shuffle questions button
+  const shuffleBtn = document.getElementById('btn-shuffle-questions');
+  if (shuffleBtn) {
+    shuffleBtn.addEventListener('click', () => {
+      if (state.shuffleOrder) {
+        state.shuffleOrder = null;
+        shuffleBtn.setAttribute('aria-pressed', 'false');
+        showToast('Đã trở về thứ tự gốc');
+      } else {
+        const order = {};
+        state.questions.forEach((q) => { order[q.id] = Math.random(); });
+        state.shuffleOrder = order;
+        shuffleBtn.setAttribute('aria-pressed', 'true');
+        showToast('Đã xáo trộn thứ tự câu hỏi');
+      }
+      state.focusIndex = 0;
+      renderQuestions();
+    });
+  }
 }
 
 async function init() {
@@ -1689,6 +2098,9 @@ async function init() {
   if (!Array.isArray(state.customQuestions)) state.customQuestions = [];
   state.essayDrafts = loadJsonStorage(STORAGE_KEYS.ESSAY_DRAFTS, {});
   state.streak = loadJsonStorage(STORAGE_KEYS.STREAK, { count: 0, lastDate: '' });
+  state.learnedLessons = new Set(loadJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, []));
+  state.reviewMeta = loadJsonStorage(STORAGE_KEYS.REVIEW_META, {});
+  if (!state.reviewMeta || typeof state.reviewMeta !== 'object') state.reviewMeta = {};
 
   bindEvents();
   applyPrefs();
