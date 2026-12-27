@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Trang học Vật lí THPT theo chương trình GDPT 2018 (Lớp 10, 11, 12)." />
-  <title>Học Lý GDPT 2018</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231E3A5F' stroke-width='2'%3E%3Ccircle cx='12' cy='12' r='2.4'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(30 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(-30 12 12)'/%3E%3C/svg%3E" />
+  <title>Vật Lý GDPT 2018</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
 
   <!-- Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,16 +22,10 @@
 <body>
   <header class="site-header">
     <div class="container header-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="2.2"></circle>
-            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(30 12 12)"></ellipse>
-            <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-30 12 12)"></ellipse>
-          </svg>
-        </div>
-        <h1 class="brand-title">Học Lý</h1>
-      </div>
+      <button type="button" class="brand brand-btn" id="btn-brand-home" aria-label="Vật Lý — Về trang chủ" title="Về trang chủ">
+        <img src="assets/logo.png" alt="Logo Vật Lý" class="brand-logo" width="34" height="34" />
+        <span class="brand-title" data-i18n="brandTitle">Vật Lý</span>
+      </button>
 
       <!-- 3 tab theo đúng thứ tự học: Trang chủ → Lý thuyết → Luyện tập -->
       <nav class="main-nav" aria-label="Điều hướng chính">
@@ -69,6 +63,16 @@
             <div class="stat-item">
               <div class="stat-value" id="stat-streak">0</div>
               <div class="stat-label" data-i18n="statStreak">Ngày liên tiếp</div>
+            </div>
+          </div>
+
+          <div class="mini-progress" id="home-progress-wrap">
+            <div class="mini-progress-head">
+              <span id="home-progress-lessons">0% bài đã học</span>
+              <span id="home-progress-questions">0 / 0 câu đúng</span>
+            </div>
+            <div class="mini-progress-track">
+              <div class="mini-progress-bar" id="home-progress-bar" style="width: 0%;"></div>
             </div>
           </div>
 
@@ -137,6 +141,20 @@
         <button type="button" class="mode-pill" data-exam-sub="cuoi_ki">Cuối kì</button>
       </div>
 
+      <!-- Khu vực Ôn tập nhanh -->
+      <div class="review-bar" id="review-bar">
+        <div class="review-pills" role="group" aria-label="Lọc trạng thái ôn tập">
+          <button type="button" class="mode-pill is-active" data-status-filter="all">Tất cả</button>
+          <button type="button" class="mode-pill" data-status-filter="review">Ôn lại (<span class="review-count-val">0</span>)</button>
+          <button type="button" class="mode-pill" data-status-filter="unseen">Chưa làm (<span id="unseen-count-val">0</span>)</button>
+          <button type="button" class="mode-pill" data-status-filter="wrong">Làm sai (<span id="wrong-count-val">0</span>)</button>
+        </div>
+        <div class="review-actions">
+          <button type="button" id="btn-retry-wrong" class="btn btn-surface btn-sm" hidden>Làm lại câu sai</button>
+          <button type="button" id="btn-shuffle-questions" class="btn btn-surface btn-sm" aria-pressed="false">Xáo trộn câu</button>
+        </div>
+      </div>
+
       <!-- Thanh điều khiển Bộ lọc gập/mở trên cả desktop và mobile -->
       <div class="control-bar-wrap" id="filter-wrap">
         <div class="control-bar">
@@ -183,6 +201,13 @@
                   <label for="filter-chapter">Chương</label>
                   <select id="filter-chapter">
                     <option value="all">Tất cả chương</option>
+                  </select>
+                </div>
+
+                <div class="filter-field" id="filter-lesson-wrap" hidden>
+                  <label for="filter-lesson">Bài học</label>
+                  <select id="filter-lesson">
+                    <option value="all">Tất cả bài</option>
                   </select>
                 </div>
 
