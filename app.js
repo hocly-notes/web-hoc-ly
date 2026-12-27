@@ -258,6 +258,57 @@ function loadJsonStorage(key, fallback) {
   }
 }
 
+const ACTIVE_CLOUD_USER_KEY = 'vatly_active_cloud_uid';
+const PROGRESS_STORAGE_KEYS = [
+  STORAGE_KEYS.REVIEW_IDS,
+  STORAGE_KEYS.ESSAY_DRAFTS,
+  STORAGE_KEYS.GRADED_IDS,
+  STORAGE_KEYS.STREAK,
+  STORAGE_KEYS.LEARNED_LESSONS,
+  STORAGE_KEYS.REVIEW_META,
+  STORAGE_KEYS.LAST_LESSON,
+  STORAGE_KEYS.READ_ARTICLES
+];
+
+function resetInMemoryProgress() {
+  state.learnedLessons = new Set();
+  state.gradedIds = new Set();
+  state.reviewIds = new Set();
+  state.reviewMeta = {};
+  state.streak = { count: 0, lastDate: '' };
+  state.lastOpenedLesson = null;
+  state.readArticles = new Set();
+  state.essayDrafts = {};
+}
+
+function clearLocalProgressStorage() {
+  PROGRESS_STORAGE_KEYS.forEach((k) => {
+    try { localStorage.removeItem(k); } catch {}
+  });
+}
+
+function refreshAllProgressViews() {
+  renderHomeStats();
+  renderDailyQuestion();
+  renderArticles();
+  renderTheoryRoadmap();
+  renderTheoryDetail();
+  renderQuestions();
+}
+
+function saveCurrentProgressToLocal() {
+  if (state.guestMode && !state.cloudUser) return;
+  saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
+  saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
+  saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
+  saveJsonStorage(STORAGE_KEYS.READ_ARTICLES, Array.from(state.readArticles));
+  saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
+  saveJsonStorage(STORAGE_KEYS.STREAK, state.streak);
+  saveJsonStorage(STORAGE_KEYS.ESSAY_DRAFTS, state.essayDrafts);
+  if (state.lastOpenedLesson) saveJsonStorage(STORAGE_KEYS.LAST_LESSON, state.lastOpenedLesson);
+  else try { localStorage.removeItem(STORAGE_KEYS.LAST_LESSON); } catch {}
+}
+
 function saveJsonStorage(key, val) {
   if (state.guestMode && !state.cloudUser) {
     return; // Chế độ khách: không lưu dữ liệu xuống thiết bị
@@ -2029,9 +2080,12 @@ function bindEvents() {
         if (Array.isArray(data.customQuestions)) state.customQuestions = data.customQuestions;
         if (Array.isArray(data.learnedLessons)) state.learnedLessons = new Set(data.learnedLessons);
         if (data.reviewMeta && typeof data.reviewMeta === 'object') state.reviewMeta = data.reviewMeta;
+        if (Array.isArray(data.readArticles)) state.readArticles = new Set(data.readArticles);
+        if (data.lastOpenedLesson) state.lastOpenedLesson = data.lastOpenedLesson;
 
         saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
-      scheduleCloudSync();
+        saveJsonStorage(STORAGE_KEYS.READ_ARTICLES, Array.from(state.readArticles));
+        if (state.lastOpenedLesson) saveJsonStorage(STORAGE_KEYS.LAST_LESSON, state.lastOpenedLesson);
         saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
         saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
         saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
@@ -2044,8 +2098,8 @@ function bindEvents() {
         applyPrefs();
         populateProvinceFilter();
         updateImportedUI();
-        renderDailyQuestion();
-        renderQuestions();
+        refreshAllProgressViews();
+        scheduleCloudSync();
         showToast('Đã khôi phục tiến độ thành công');
       } catch {
         showToast('File sao lưu không hợp lệ');
@@ -2410,11 +2464,9 @@ function enterGuestMode() {
   state.guestMode = true;
   state.cloudUser = null;
   state.cloudRole = 'guest';
-  try {
-    sessionStorage.setItem(GUEST_SESSION_KEY, '1');
-  } catch {
-    // Bỏ qua nếu sessionStorage bị chặn
-  }
+  try { sessionStorage.setItem(GUEST_SESSION_KEY, '1'); } catch {}
+  resetInMemoryProgress();
+  refreshAllProgressViews();
   closeAuthModal();
   updateCloudUI('Đang ở chế độ khách — dữ liệu phiên này sẽ không được lưu trữ.');
   showToast('Đã vào chế độ khách (không lưu dữ liệu)');
@@ -2460,6 +2512,16 @@ function updateCloudUI(msgOverride) {
       ? 'Đang ở chế độ khách — dữ liệu sẽ không được lưu trữ.'
       : 'Chưa đăng nhập — bấm "Mở bảng đăng nhập / tạo tài khoản" hoặc đăng nhập bên dưới.');
     if (adminGrp) adminGrp.hidden = true;
+  }
+  const localHint = document.getElementById('local-profile-hint');
+  if (localHint) {
+    if (state.cloudUser) {
+      localHint.textContent = 'Đang đồng bộ theo tài khoản ' + (state.cloudUser.email || '') + '.';
+    } else if (state.guestMode) {
+      localHint.textContent = 'Đang ở chế độ khách — tiến độ phiên này không được lưu.';
+    } else {
+      localHint.textContent = 'Chưa đăng nhập — tiến độ hiện tại là dữ liệu cục bộ.';
+    }
   }
 }
 
@@ -2519,46 +2581,67 @@ function scheduleCloudSync() {
 
 async function pullAndMergeCloudProgress() {
   if (!state.cloudClient || !state.cloudUser) return;
+  const uid = state.cloudUser.id;
+  let lastUid = '';
+  try { lastUid = localStorage.getItem(ACTIVE_CLOUD_USER_KEY) || ''; } catch {}
+  const isSameAccount = Boolean(lastUid && lastUid === uid);
+
   try {
     const { data, error } = await state.cloudClient
       .from('user_progress')
       .select('*')
-      .eq('user_id', state.cloudUser.id)
+      .eq('user_id', uid)
       .maybeSingle();
-    if (error || !data) {
+
+    if (error) {
+      updateCloudUI('Không tải được tiến độ từ đám mây: ' + (error.message || 'Lỗi quyền truy cập (403)'));
+      return;
+    }
+
+    if (!data) {
+      // Tài khoản mới chưa có tiến độ trên Supabase
+      if (!isSameAccount) {
+        resetInMemoryProgress();
+        clearLocalProgressStorage();
+      }
+      try { localStorage.setItem(ACTIVE_CLOUD_USER_KEY, uid); } catch {}
+      saveCurrentProgressToLocal();
+      refreshAllProgressViews();
       await pushCloudProgress();
       return;
     }
-    // Gộp dữ liệu 2 chiều không làm mất tiến độ
-    if (Array.isArray(data.learned_lessons)) data.learned_lessons.forEach((x) => state.learnedLessons.add(x));
-    if (Array.isArray(data.graded_ids)) data.graded_ids.forEach((x) => state.gradedIds.add(x));
-    if (Array.isArray(data.review_ids)) data.review_ids.forEach((x) => state.reviewIds.add(x));
-    if (Array.isArray(data.read_articles)) data.read_articles.forEach((x) => state.readArticles.add(x));
-    if (data.review_meta && typeof data.review_meta === 'object') {
-      state.reviewMeta = { ...data.review_meta, ...state.reviewMeta };
-    }
-    if (data.streak && (data.streak.count || 0) > (state.streak.count || 0)) {
-      state.streak = data.streak;
-    }
-    if (!state.lastOpenedLesson && data.last_opened_lesson) {
-      state.lastOpenedLesson = data.last_opened_lesson;
+
+    // Luôn ưu tiên dữ liệu của đúng tài khoản đang đăng nhập (tránh dính tiến độ tài khoản trước)
+    if (isSameAccount) {
+      if (Array.isArray(data.learned_lessons)) data.learned_lessons.forEach((x) => state.learnedLessons.add(x));
+      if (Array.isArray(data.graded_ids)) data.graded_ids.forEach((x) => state.gradedIds.add(x));
+      if (Array.isArray(data.review_ids)) data.review_ids.forEach((x) => state.reviewIds.add(x));
+      if (Array.isArray(data.read_articles)) data.read_articles.forEach((x) => state.readArticles.add(x));
+      if (data.review_meta && typeof data.review_meta === 'object') {
+        state.reviewMeta = { ...data.review_meta, ...state.reviewMeta };
+      }
+      if (data.streak && (data.streak.count || 0) > (state.streak.count || 0)) {
+        state.streak = data.streak;
+      }
+      if (!state.lastOpenedLesson && data.last_opened_lesson) {
+        state.lastOpenedLesson = data.last_opened_lesson;
+      }
+    } else {
+      state.learnedLessons = new Set(Array.isArray(data.learned_lessons) ? data.learned_lessons : []);
+      state.gradedIds = new Set(Array.isArray(data.graded_ids) ? data.graded_ids : []);
+      state.reviewIds = new Set(Array.isArray(data.review_ids) ? data.review_ids : []);
+      state.readArticles = new Set(Array.isArray(data.read_articles) ? data.read_articles : []);
+      state.reviewMeta = (data.review_meta && typeof data.review_meta === 'object') ? data.review_meta : {};
+      state.streak = data.streak && typeof data.streak === 'object' ? data.streak : { count: 0, lastDate: '' };
+      state.lastOpenedLesson = data.last_opened_lesson || null;
+      state.essayDrafts = {};
+      clearLocalProgressStorage();
     }
 
-    saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
-    saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
-    saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
-    saveJsonStorage(STORAGE_KEYS.READ_ARTICLES, Array.from(state.readArticles));
-    saveJsonStorage(STORAGE_KEYS.REVIEW_META, state.reviewMeta);
-    saveJsonStorage(STORAGE_KEYS.STREAK, state.streak);
-    if (state.lastOpenedLesson) saveJsonStorage(STORAGE_KEYS.LAST_LESSON, state.lastOpenedLesson);
-
-    renderHomeStats();
-    renderDailyQuestion();
-    renderArticles();
-    renderTheoryRoadmap();
-    renderTheoryDetail();
-    renderQuestions();
-    await pushCloudProgress();
+    try { localStorage.setItem(ACTIVE_CLOUD_USER_KEY, uid); } catch {}
+    saveCurrentProgressToLocal();
+    refreshAllProgressViews();
+    if (isSameAccount) await pushCloudProgress();
   } catch {
     // Im lặng khi ngoại tuyến
   }
@@ -2910,8 +2993,14 @@ function bindCloudAuthEvents() {
       state.cloudUser = null;
       state.cloudRole = 'guest';
       state.guestMode = false;
-      try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
-      setAuthFeedback('cloud-auth-feedback', 'info', 'Đã đăng xuất khỏi tài khoản.');
+      try {
+        sessionStorage.removeItem(GUEST_SESSION_KEY);
+        localStorage.removeItem(ACTIVE_CLOUD_USER_KEY);
+      } catch {}
+      resetInMemoryProgress();
+      clearLocalProgressStorage();
+      refreshAllProgressViews();
+      setAuthFeedback('cloud-auth-feedback', 'info', 'Đã đăng xuất và xóa bản tạm cục bộ.');
       updateCloudUI();
       showToast('Đã đăng xuất');
       openAuthModal('login');
@@ -2925,6 +3014,52 @@ function bindCloudAuthEvents() {
       showToast('Đã đồng bộ đám mây');
     });
   }
+
+  const bugSubmitBtn = document.getElementById('btn-submit-bug-report');
+  if (bugSubmitBtn) {
+    bugSubmitBtn.addEventListener('click', async () => {
+      const catEl = document.getElementById('bug-report-category');
+      const descEl = document.getElementById('bug-report-desc');
+      const category = catEl ? catEl.value : 'khac';
+      const description = descEl ? descEl.value.trim() : '';
+
+      if (description.length < 5) {
+        setAuthFeedback('bug-report-feedback', 'error', 'Vui lòng mô tả lỗi rõ hơn (tối thiểu 5 ký tự).');
+        return;
+      }
+      if (!hasCloudConfig() || !state.cloudClient) {
+        setAuthFeedback('bug-report-feedback', 'error', 'Chưa kết nối Supabase nên chưa gửi được báo cáo. Hãy thử lại khi có mạng.');
+        return;
+      }
+
+      const origText = bugSubmitBtn.textContent;
+      bugSubmitBtn.disabled = true;
+      bugSubmitBtn.textContent = 'Đang gửi...';
+      setAuthFeedback('bug-report-feedback', 'info', 'Đang gửi báo cáo tới quản trị viên...');
+
+      try {
+        const { error } = await state.cloudClient.from('bug_reports').insert({
+          user_id: state.cloudUser ? state.cloudUser.id : null,
+          category,
+          description,
+          page_tab: state.activeTab || 'home'
+        });
+        if (error) {
+          setAuthFeedback('bug-report-feedback', 'error', 'Chưa gửi được báo cáo: ' + (error.message || 'Kiểm tra bảng bug_reports trên Supabase.'));
+          return;
+        }
+        if (descEl) descEl.value = '';
+        setAuthFeedback('bug-report-feedback', 'success', 'Đã gửi báo cáo lỗi thành công! Cảm ơn bạn đã góp ý.');
+        showToast('Đã gửi báo cáo lỗi');
+      } catch (err) {
+        setAuthFeedback('bug-report-feedback', 'error', 'Không gửi được báo cáo. Vui lòng thử lại.');
+      } finally {
+        bugSubmitBtn.disabled = false;
+        bugSubmitBtn.textContent = origText;
+      }
+    });
+  }
+
 }
 
 async function initCloudAuth() {
@@ -2977,6 +3112,15 @@ async function initCloudAuth() {
   }
 
   updateCloudUI();
+  if (!state.cloudUser) {
+    // Nếu trước đó có tài khoản đăng nhập mà giờ đã đăng xuất thì không hiện tiến độ cũ
+    let hadActiveUid = '';
+    try { hadActiveUid = localStorage.getItem(ACTIVE_CLOUD_USER_KEY) || ''; } catch {}
+    if (state.guestMode || hadActiveUid) {
+      resetInMemoryProgress();
+      refreshAllProgressViews();
+    }
+  }
   if (isRecoveryLink) {
     openAuthModal('reset');
   } else if (!state.cloudUser && !state.guestMode) {
