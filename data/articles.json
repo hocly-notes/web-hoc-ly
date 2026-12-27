@@ -4,6 +4,8 @@
     "topic": "Cơ học",
     "grade": 10,
     "chapterId": "10-2",
+    "date": "2026-12-26",
+    "isNew": true,
     "title": "Vì sao tăng tốc độ gấp đôi thì quãng đường phanh tăng gấp bốn?",
     "readTime": "2 phút",
     "excerpt": "Mối liên hệ bậc hai giữa tốc độ ban đầu và quãng đường dừng hẳn trong chuyển động thẳng chậm dần đều.",
@@ -11,8 +13,25 @@
       "Khi người lái xe hãm phanh trên đường thẳng nằm ngang và coi lực hãm không đổi, xe chuyển động chậm dần đều với gia tốc có độ lớn $a$ cho tới khi vận tốc bằng $0$.",
       "Theo công thức liên hệ giữa vận tốc và quãng đường, độ dài quãng đường phanh là:",
       "$$s = \\frac{v_0^2}{2a}$$",
-      "Điều này có nghĩa là $s$ tỉ lệ thuận với **bình phương** tốc độ ban đầu $v_0$. Nếu tốc độ tăng từ $30\\text{ km/h}$ lên $60\\text{ km/h}$ (gấp $2$ lần), quãng đường xe còn trượt tiếp sau khi đạp phanh sẽ tăng gấp $4$ lần — chưa kể quãng đường xe đi thêm trong khoảng thời gian phản xạ của người lái.",
+      "Điều này có nghĩa là $s$ tỉ lệ thuận với bình phương tốc độ ban đầu $v_0$. Nếu tốc độ tăng từ $30\\text{ km/h}$ lên $60\\text{ km/h}$ (gấp $2$ lần), quãng đường xe còn trượt tiếp sau khi đạp phanh sẽ tăng gấp $4$ lần — chưa kể quãng đường xe đi thêm trong khoảng thời gian phản xạ của người lái.",
       "Trong thực tế khi trời mưa, mặt đường trơn làm hệ số ma sát giảm, khiến độ lớn gia tốc hãm $a$ nhỏ hơn và quãng đường phanh còn dài hơn đáng kể."
+    ]
+  },
+  {
+    "id": "art-phase-change-cool",
+    "topic": "Nhiệt/Khí",
+    "grade": 12,
+    "chapterId": "12-1",
+    "date": "2026-12-24",
+    "isNew": true,
+    "title": "Vì sao lau cồn lên da lại thấy mát rượi?",
+    "readTime": "2 phút",
+    "excerpt": "Vai trò của nhiệt hóa hơi riêng trong quá trình bay hơi ở nhiệt độ thường.",
+    "paragraphs": [
+      "Khi một chất lỏng chuyển thành thể hơi, các phân tử cần vượt qua lực hút liên phân tử để thoát ra khỏi bề mặt thoáng. Năng lượng tối thiểu cho quá trình hóa hơi ở nhiệt độ không đổi tỉ lệ với khối lượng chất lỏng:",
+      "$$Q = L m$$",
+      "Trong đó $L$ là nhiệt hóa hơi riêng (đơn vị $\\text{J/kg}$). Cồn bay hơi nhanh hơn nước ở nhiệt độ phòng; để bay hơi, lớp cồn mỏng hấp thụ nhiệt lượng trực tiếp từ bề mặt da, làm da giảm nhiệt độ cục bộ nên bạn có giác mát rõ rệt.",
+      "Cùng cơ chế này giải thích vì sao cơ thể tiết mồ hôi khi trời nóng hoặc khi vận động mạnh: quá trình bay hơi mồ hôi giúp giải phóng một lượng nhiệt đáng kể để duy trì thân nhiệt ổn định."
     ]
   },
   {
@@ -20,6 +39,7 @@
     "topic": "Dao động/Sóng",
     "grade": 11,
     "chapterId": "11-1",
+    "date": "2026-12-18",
     "title": "Cộng hưởng trong đời sống: từ lò vi sóng đến chống rung cho công trình",
     "readTime": "2 phút",
     "excerpt": "Khi tần số ngoại lực cưỡng bức tiến sát tần số dao động riêng, biên độ dao động tăng mạnh.",
@@ -36,6 +56,7 @@
     "topic": "Điện",
     "grade": 11,
     "chapterId": "11-4",
+    "date": "2026-12-12",
     "title": "Vì sao dây dẫn bị nóng và nguồn điện có giới hạn công suất?",
     "readTime": "2 phút",
     "excerpt": "Nhìn từ định luật Ohm cho toàn mạch và định luật Joule–Lenz.",
@@ -44,21 +65,6 @@
       "$$Q = I^2 R t$$",
       "Trên cùng một đường dây tải điện, nếu dòng điện $I$ tăng gấp đôi thì nhiệt lượng tỏa ra trên dây tăng gấp $4$ lần. Vì vậy, muốn giảm hao phí nhiệt khi truyền đi xa, người ta phải tăng điện áp để giảm cường độ dòng điện, hoặc dùng dây có điện trở nhỏ.",
       "Bên trong pin hay ắc quy cũng có điện trở trong $r$. Khi công suất tiêu thụ ở mạch ngoài tăng quá lớn, công suất hao phí bên trong nguồn tăng mạnh, khiến nguồn nóng nhanh và hiệu suất cấp điện giảm xuống."
-    ]
-  },
-  {
-    "id": "art-phase-change-cool",
-    "topic": "Nhiệt/Khí",
-    "grade": 12,
-    "chapterId": "12-1",
-    "title": "Vì sao lau cồn lên da lại thấy mát rượi?",
-    "readTime": "2 phút",
-    "excerpt": "Vai trò của nhiệt hóa hơi riêng trong quá trình bay hơi ở nhiệt độ thường.",
-    "paragraphs": [
-      "Khi một chất lỏng chuyển thành thể hơi, các phân tử cần vượt qua lực hút liên phân tử để thoát ra khỏi bề mặt thoáng. Năng lượng tối thiểu cho quá trình hóa hơi ở nhiệt độ không đổi tỉ lệ với khối lượng chất lỏng:",
-      "$$Q = L m$$",
-      "Trong đó $L$ là nhiệt hóa hơi riêng (đơn vị $\\text{J/kg}$). Cồn bay hơi nhanh hơn nước ở nhiệt độ phòng; để bay hơi, lớp cồn mỏng hấp thụ nhiệt lượng trực tiếp từ bề mặt da, làm da giảm nhiệt độ cục bộ nên bạn có cảm giác mát rõ rệt.",
-      "Cùng cơ chế này giải thích vì sao cơ thể tiết mồ hôi khi trời nóng hoặc khi vận động mạnh: quá trình bay hơi mồ hôi giúp giải phóng một lượng nhiệt đáng kể để duy trì thân nhiệt ổn định."
     ]
   }
 ]
