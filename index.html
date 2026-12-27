@@ -18,7 +18,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <link rel="stylesheet" href="style.css?v=6.2" />
+  <link rel="stylesheet" href="style.css?v=6.4" />
 </head>
 <body>
   <header class="site-header">
@@ -374,6 +374,30 @@
       </div>
 
       <!-- b) Nạp đề & Quản lý dữ liệu (CHỈ hiện với tài khoản Admin xác thực từ máy chủ) -->
+      <!-- e) Báo cáo lỗi web -->
+      <div class="settings-group" id="bug-report-group">
+        <h3 class="settings-group-title">Báo cáo lỗi web</h3>
+        <p class="setting-hint" style="margin:0 0 10px;">
+          Gặp câu hỏi sai đáp án, lỗi hiển thị hoặc sự cố đăng nhập? Gửi trực tiếp cho quản trị viên để sửa sớm.
+        </p>
+        <div class="filter-field" style="margin-bottom:8px;">
+          <label for="bug-report-category">Loại lỗi</label>
+          <select id="bug-report-category" class="text-input">
+            <option value="noi_dung">Nội dung / Đáp án sai</option>
+            <option value="giao_dien">Giao diện / Hiển thị</option>
+            <option value="dang_nhap">Đăng nhập / Đồng bộ</option>
+            <option value="cham_bai">Chấm bài / Luyện tập</option>
+            <option value="khac">Khác</option>
+          </select>
+        </div>
+        <div class="filter-field" style="margin-bottom:10px;">
+          <label for="bug-report-desc">Mô tả lỗi (tối thiểu 5 ký tự)</label>
+          <textarea id="bug-report-desc" class="text-input" rows="3" maxlength="2000" placeholder="Ví dụ: Bài 2 lớp 10 bị lệch công thức, hoặc câu 3 phần Động học sai đáp án..."></textarea>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-submit-bug-report">Gửi báo cáo lỗi</button>
+        <div id="bug-report-feedback" class="auth-feedback" hidden role="status" aria-live="polite"></div>
+      </div>
+
       <div class="settings-group" id="settings-admin-group" hidden>
         <h3 class="settings-group-title" data-i18n="grpImport">Nạp đề &amp; Dữ liệu</h3>
         <div class="toolbar-row" style="margin-bottom:8px;"><a href="admin.html" class="btn btn-primary btn-sm">Mở trang Quản trị (admin.html) →</a></div>
@@ -421,10 +445,8 @@
 
         <div class="toolbar-row" style="margin-top: 10px;">
           <button type="button" class="btn btn-surface btn-sm" id="btn-backup-progress" data-i18n="btnBackup">Sao lưu tiến độ (.json)</button>
-          <label for="input-restore-progress" class="btn btn-surface btn-sm file-upload-label" data-i18n="btnRestore">
-            Khôi phục tiến độ
-            <input type="file" id="input-restore-progress" accept=".json,application/json" hidden />
-          </label>
+          <label for="input-restore-progress" class="btn btn-surface btn-sm file-upload-label" data-i18n="btnRestore">Khôi phục tiến độ</label>
+          <input type="file" id="input-restore-progress" accept=".json,application/json" hidden />
         </div>
 
         <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-wipe-data" data-i18n="btnWipe">Xóa dữ liệu cục bộ</button>
@@ -560,6 +582,6 @@
   <!-- Supabase SDK (cho chế độ Online/Offline + phân quyền thật) -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="app.js?v=6.2"></script>
+  <script defer src="app.js?v=6.4"></script>
 </body>
 </html>
