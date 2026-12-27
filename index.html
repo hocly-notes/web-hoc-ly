@@ -18,7 +18,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=6.1" />
 </head>
 <body>
   <header class="site-header">
@@ -318,6 +318,8 @@
             <button type="button" class="btn btn-primary btn-sm" id="btn-auth-login">Đăng nhập</button>
             <button type="button" class="btn btn-surface btn-sm" id="btn-auth-signup">Tạo tài khoản</button>
           </div>
+          <div id="cloud-auth-feedback" class="auth-feedback" hidden role="status" aria-live="polite"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-open-auth-modal" style="margin-top:6px; padding-left:0;">Mở bảng đăng nhập / tạo tài khoản</button>
         </div>
 
         <div id="cloud-logged-in-box" hidden>
@@ -502,10 +504,55 @@
     </div>
   </div>
 
+  <!-- Auth Welcome Modal (floating popup khi chưa đăng nhập) -->
+  <div id="auth-modal-backdrop" class="auth-backdrop" hidden></div>
+  <div id="auth-modal" class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" hidden>
+    <div class="auth-modal-head">
+      <img src="assets/logo.png" alt="Logo Vật Lý" class="auth-modal-logo" width="44" height="44" />
+      <div>
+        <h2 class="auth-modal-title" id="auth-modal-title">Chào mừng đến với Vật Lý</h2>
+        <p class="auth-modal-sub">Đăng nhập để lưu tiến độ học và đồng bộ giữa các thiết bị.</p>
+      </div>
+    </div>
+
+    <div class="auth-tabs" role="tablist" aria-label="Chọn đăng nhập hoặc tạo tài khoản">
+      <button type="button" class="auth-tab is-active" id="auth-tab-login" role="tab" aria-selected="true" data-auth-mode="login">Đăng nhập</button>
+      <button type="button" class="auth-tab" id="auth-tab-signup" role="tab" aria-selected="false" data-auth-mode="signup">Tạo tài khoản</button>
+    </div>
+
+    <form id="auth-modal-form" class="auth-form" novalidate>
+      <div class="filter-field">
+        <label for="modal-auth-email">Email</label>
+        <input type="email" id="modal-auth-email" class="text-input" autocomplete="email" placeholder="email@example.com" required />
+      </div>
+      <div class="filter-field">
+        <label for="modal-auth-password">Mật khẩu (tối thiểu 6 ký tự)</label>
+        <input type="password" id="modal-auth-password" class="text-input" autocomplete="current-password" placeholder="Nhập mật khẩu" required />
+      </div>
+      <div class="filter-field" id="modal-auth-confirm-wrap" hidden>
+        <label for="modal-auth-password-confirm">Nhập lại mật khẩu</label>
+        <input type="password" id="modal-auth-password-confirm" class="text-input" autocomplete="new-password" placeholder="Xác nhận mật khẩu" />
+      </div>
+
+      <div id="modal-auth-feedback" class="auth-feedback" hidden role="status" aria-live="polite"></div>
+
+      <button type="submit" class="btn btn-primary auth-submit-btn" id="btn-modal-auth-submit">Đăng nhập</button>
+    </form>
+
+    <div class="auth-divider"><span>hoặc</span></div>
+
+    <button type="button" class="btn btn-surface auth-guest-btn" id="btn-modal-guest">
+      Dùng chế độ khách (không lưu dữ liệu)
+    </button>
+    <p class="auth-guest-note">
+      Ở chế độ khách, bài đã học và kết quả luyện tập chỉ dùng tạm trong phiên này và không được lưu lại.
+    </p>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
   <!-- Supabase SDK (cho chế độ Online/Offline + phân quyền thật) -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script defer src="supabase-config.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=6.1"></script>
 </body>
 </html>
