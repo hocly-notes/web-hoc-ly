@@ -1,10 +1,119 @@
 'use strict';
 
 const STORAGE_KEYS = {
-  THEME: 'hocly_theme_v1',
+  PREFS: 'hocly_prefs_v2',
   REVIEW_IDS: 'hocly_review_question_ids_v1',
   CUSTOM_QUESTIONS: 'hocly_custom_questions_v1',
-  ESSAY_DRAFTS: 'hocly_essay_drafts_v1'
+  ESSAY_DRAFTS: 'hocly_essay_drafts_v1',
+  GRADED_IDS: 'hocly_graded_ids_v1',
+  STREAK: 'hocly_streak_v1'
+};
+
+const I18N = {
+  vi: {
+    navHome: 'Trang chủ',
+    navTheory: 'Lý thuyết',
+    navPractice: 'Luyện tập',
+    statGraded: 'Đã chấm',
+    statReview: 'Cần ôn lại',
+    statStreak: 'Ngày liên tiếp',
+    quickLesson: 'Ôn tập bài học',
+    quickExam: 'Giữa kì / Cuối kì',
+    quickHsg: 'Luyện HSG',
+    dailyTitle: 'Câu hỏi hôm nay',
+    dailyBtn: 'Làm ngay →',
+    articlesHeading: 'Vật lý đời sống & Bài đọc',
+    trackLesson: 'Ôn tập bài học',
+    trackChapter: 'Ôn tập tổng chương',
+    trackExam: 'Giữa kì / Cuối kì',
+    trackHsg: 'Học sinh giỏi',
+    btnFilter: 'Bộ lọc',
+    btnReview: 'Ôn lại',
+    viewList: 'Danh sách',
+    viewFocus: 'Từng câu',
+    btnReset: 'Đặt lại',
+    btnApply: 'Áp dụng',
+    btnGradeAll: 'Chấm tất cả',
+    btnPrev: '← Câu trước',
+    btnNext: 'Câu tiếp →',
+    settingsTitle: 'Cài đặt',
+    grpDisplay: 'Hiển thị & Ngôn ngữ',
+    lblTheme: 'Giao diện',
+    themeLight: 'Sáng',
+    themeDark: 'Tối',
+    themeSystem: 'Hệ thống',
+    lblLang: 'Ngôn ngữ',
+    lblFont: 'Cỡ chữ',
+    fontSm: 'Nhỏ',
+    fontMd: 'Vừa',
+    fontLg: 'Lớn',
+    lblReduceMotion: 'Giảm chuyển động',
+    grpImport: 'Nạp đề & Dữ liệu',
+    btnOpenImport: 'Mở trình nạp đề (.json)',
+    btnExportAll: 'Xuất JSON tổng',
+    grpReminder: 'Nhắc nhở ôn tập',
+    lblReminderOn: 'Nhắc khi đang mở web',
+    lblReminderTime: 'Giờ nhắc hằng ngày',
+    btnDownloadIcs: 'Thêm vào Lịch (.ics)',
+    grpProfile: 'Hồ sơ cục bộ & Sao lưu',
+    lblNickname: 'Biệt danh (tùy chọn)',
+    profileNote: 'Chưa có đăng nhập đám mây — dữ liệu lưu tại máy này.',
+    btnBackup: 'Sao lưu tiến độ (.json)',
+    btnRestore: 'Khôi phục tiến độ',
+    btnWipe: 'Xóa dữ liệu cục bộ'
+  },
+  en: {
+    navHome: 'Home',
+    navTheory: 'Theory',
+    navPractice: 'Practice',
+    statGraded: 'Graded',
+    statReview: 'Review',
+    statStreak: 'Day streak',
+    quickLesson: 'Lesson review',
+    quickExam: 'Mid / Final exams',
+    quickHsg: 'Olympiad prep',
+    dailyTitle: 'Question of the day',
+    dailyBtn: 'Solve now →',
+    articlesHeading: 'Physics in daily life',
+    trackLesson: 'Lesson review',
+    trackChapter: 'Chapter review',
+    trackExam: 'Midterm / Final',
+    trackHsg: 'Olympiad (HSG)',
+    btnFilter: 'Filters',
+    btnReview: 'Review',
+    viewList: 'List',
+    viewFocus: 'Focus',
+    btnReset: 'Reset',
+    btnApply: 'Done',
+    btnGradeAll: 'Grade all',
+    btnPrev: '← Previous',
+    btnNext: 'Next →',
+    settingsTitle: 'Settings',
+    grpDisplay: 'Display & Language',
+    lblTheme: 'Theme',
+    themeLight: 'Light',
+    themeDark: 'Dark',
+    themeSystem: 'System',
+    lblLang: 'Language',
+    lblFont: 'Font size',
+    fontSm: 'Small',
+    fontMd: 'Medium',
+    fontLg: 'Large',
+    lblReduceMotion: 'Reduce motion',
+    grpImport: 'Import & Data',
+    btnOpenImport: 'Open JSON importer',
+    btnExportAll: 'Export full JSON',
+    grpReminder: 'Study reminder',
+    lblReminderOn: 'Notify while open',
+    lblReminderTime: 'Daily time',
+    btnDownloadIcs: 'Add to Calendar (.ics)',
+    grpProfile: 'Local profile & Backup',
+    lblNickname: 'Nickname (optional)',
+    profileNote: 'No cloud login yet — data stays on this device.',
+    btnBackup: 'Backup progress (.json)',
+    btnRestore: 'Restore progress',
+    btnWipe: 'Clear local data'
+  }
 };
 
 const SAMPLE_IMPORT_JSON = [
@@ -13,6 +122,7 @@ const SAMPLE_IMPORT_JSON = [
     grade: 10,
     chapterId: '10-3',
     chapterName: 'Động lực học',
+    category: 'bai_hoc',
     level: 'Phổ thông',
     type: 'Trắc nghiệm',
     province: 'Đề tự nạp',
@@ -33,36 +143,52 @@ const SAMPLE_IMPORT_JSON = [
 
 const EXTRACT_PROMPTS = {
   full: `Hãy trích xuất đề bài và đáp án trong tài liệu tôi gửi thành mảng JSON chuẩn KaTeX (chỉ trả về JSON, không thêm chữ thừa):
-- Trắc nghiệm: id, grade (10/11/12), chapterId (vd "10-2", "11-1", "12-1"), chapterName, level ("Phổ thông" hoặc "HSG Thành phố"), type ("Trắc nghiệm"), province, question, options ({"A":"","B":"","C":"","D":""}), correctAnswer, steps (mảng lời giải từng bước), trap (bẫy lý thuyết).
-- Tự luận: id, grade, chapterId, chapterName, level, type ("Tự luận"), province, question, hints (mảng gợi ý), steps (mảng lời giải), rubric (mảng thang điểm), trap.
-- Giữ nguyên đáp án gốc. Nếu câu nào có hình vẽ, mạch điện hoặc đồ thị đọc chưa chắc chắn, thêm nhãn [Cần kiểm tra hình] ở đầu question.`,
+- Trắc nghiệm: id, grade (10/11/12), chapterId (vd "10-2", "11-1", "12-1"), chapterName, category ("bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"), level ("Phổ thông" hoặc "HSG Thành phố"), type ("Trắc nghiệm"), province, question, options ({"A":"","B":"","C":"","D":""}), correctAnswer, steps (mảng lời giải), trap.
+- Tự luận: id, grade, chapterId, chapterName, category, level, type ("Tự luận"), province, question, hints, steps, rubric, trap.
+- Giữ nguyên đáp án gốc. Câu có hình/đồ thị đọc chưa rõ thì thêm [Cần kiểm tra hình] ở đầu question.`,
 
-  'key-only': `Tài liệu tôi gửi gồm đề và bảng đáp án (không có lời giải chi tiết). Hãy xuất mảng JSON chuẩn KaTeX (chỉ trả về JSON):
-- Khóa cứng correctAnswer theo bảng đáp án gốc và viết thêm lời giải từng bước (steps) + bẫy lý thuyết (trap).
-- Nếu tính toán ra kết quả khác bảng đáp án gốc, GIỮ NGUYÊN đáp án gốc và thêm nhãn [Cần kiểm tra đáp án] ở đầu trường question.
-- Nếu câu có hình vẽ/đồ thị đọc chưa rõ, thêm nhãn [Cần kiểm tra hình] ở đầu question.`,
+  'key-only': `Tài liệu tôi gửi gồm đề và bảng đáp án (không có lời giải chi tiết). Hãy xuất mảng JSON chuẩn KaTeX (có trường category: "bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"):
+- Khóa cứng correctAnswer theo bảng đáp án gốc và viết thêm steps + trap.
+- Nếu tính ra khác đáp án gốc, giữ nguyên đáp án gốc và thêm [Cần kiểm tra đáp án] ở đầu question.
+- Câu có hình/đồ thị chưa rõ thì thêm [Cần kiểm tra hình].`,
 
-  'no-key': `Tài liệu tôi gửi chưa có đáp án. Hãy xuất mảng JSON chuẩn KaTeX (chỉ trả về JSON):
+  'no-key': `Tài liệu tôi gửi chưa có đáp án. Hãy xuất mảng JSON chuẩn KaTeX (có trường category: "bai_hoc" | "tong_chuong" | "giua_ki" | "cuoi_ki" | "hsg"):
 - Tự giải cẩn thận, điền correctAnswer (nếu trắc nghiệm), steps, rubric (nếu tự luận) và trap.
-- Thêm nhãn [AI tự giải] ở đầu trường question để tôi biết cần đối chiếu lại khi ôn tập.
-- Nếu câu có hình vẽ/đồ thị đọc chưa rõ, thêm nhãn [Cần kiểm tra hình].`
+- Thêm nhãn [AI tự giải] ở đầu trường question để tôi biết cần đối chiếu lại.
+- Câu có hình/đồ thị chưa rõ thì thêm [Cần kiểm tra hình].`
+};
+
+const DEFAULT_PREFS = {
+  theme: 'system',
+  lang: 'vi',
+  fontSize: 'md',
+  reduceMotion: false,
+  reminderEnabled: false,
+  reminderTime: '20:00',
+  nickname: ''
 };
 
 const state = {
+  prefs: { ...DEFAULT_PREFS },
   chaptersData: null,
   baseQuestions: [],
   customQuestions: [],
   questions: [],
   theoryList: [],
-  activeTab: 'practice',
+  articles: [],
+  articleTopic: 'all',
+  activeTab: 'home',
   selectedChapterId: '10-2',
   mobileTheoryGrade: 10,
+  track: 'bai_hoc', // 'bai_hoc' | 'tong_chuong' | 'exam' | 'hsg'
+  examSub: 'all',   // 'all' | 'giua_ki' | 'cuoi_ki'
   isFilterOpen: false,
-  viewMode: 'list', // 'list' | 'focus'
+  viewMode: 'list',
   focusIndex: 0,
-  importMode: 'merged', // 'merged' | 'split'
+  importMode: 'merged',
   promptMode: 'full',
-  pendingImport: null, // { items, newCount, dupCount, flagged }
+  pendingImport: null,
+  wipeArmed: false,
   filters: {
     grade: 'all',
     chapterId: 'all',
@@ -72,24 +198,32 @@ const state = {
     reviewOnly: false
   },
   reviewIds: new Set(),
+  gradedIds: new Set(),
+  streak: { count: 0, lastDate: '' },
   mcqSelections: {},
   mcqGraded: {},
   essayDrafts: {}
 };
 
 let toastTimer = null;
+let reminderTimer = null;
 
-function showToast(message) {
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function showToast(msg) {
   const el = document.getElementById('toast');
   if (!el) return;
-  el.textContent = message;
+  el.textContent = msg;
   el.classList.add('is-visible');
   el.setAttribute('aria-hidden', 'false');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.classList.remove('is-visible');
     el.setAttribute('aria-hidden', 'true');
-  }, 2200);
+  }, 2400);
 }
 
 function loadJsonStorage(key, fallback) {
@@ -101,70 +235,12 @@ function loadJsonStorage(key, fallback) {
   }
 }
 
-function saveJsonStorage(key, value) {
+function saveJsonStorage(key, val) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(val));
   } catch {
-    // Bỏ qua nếu trình duyệt chặn localStorage
+    // Bỏ qua nếu bị chặn
   }
-}
-
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', next);
-  try {
-    localStorage.setItem(STORAGE_KEYS.THEME, next);
-  } catch {
-    // Bỏ qua
-  }
-}
-
-function initTheme() {
-  let saved = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEYS.THEME);
-  } catch {
-    saved = null;
-  }
-  if (saved === 'dark' || saved === 'light') {
-    applyTheme(saved);
-  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-    applyTheme('dark');
-  } else {
-    applyTheme('light');
-  }
-}
-
-function loadReviewIds() {
-  const arr = loadJsonStorage(STORAGE_KEYS.REVIEW_IDS, []);
-  return Array.isArray(arr) ? new Set(arr) : new Set();
-}
-
-function saveReviewIds() {
-  saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
-}
-
-function syncMergedQuestions() {
-  const merged = [...state.baseQuestions];
-  state.customQuestions.forEach((cq) => {
-    const idx = merged.findIndex((q) => q.id === cq.id);
-    if (idx >= 0) merged[idx] = cq;
-    else merged.push(cq);
-  });
-  state.questions = merged;
-}
-
-function renderMath(element) {
-  if (!element || typeof window.renderMathInElement !== 'function') return;
-  window.renderMathInElement(element, {
-    delimiters: [
-      { left: '$$', right: '$$', display: true },
-      { left: '$', right: '$', display: false },
-      { left: '\\(', right: '\\)', display: false },
-      { left: '\\[', right: '\\]', display: true }
-    ],
-    throwOnError: false
-  });
 }
 
 function escapeHtml(str) {
@@ -183,13 +259,17 @@ function formatQuestionHtml(text) {
   );
 }
 
-function findChapterMeta(chapterId) {
-  if (!state.chaptersData) return null;
-  for (const gradeObj of state.chaptersData.grades) {
-    const found = gradeObj.chapters.find((ch) => ch.id === chapterId);
-    if (found) return { grade: gradeObj.grade, gradeTitle: gradeObj.title, ...found };
-  }
-  return null;
+function renderMath(el) {
+  if (!el || typeof window.renderMathInElement !== 'function') return;
+  window.renderMathInElement(el, {
+    delimiters: [
+      { left: '$$', right: '$$', display: true },
+      { left: '$', right: '$', display: false },
+      { left: '\\(', right: '\\)', display: false },
+      { left: '\\[', right: '\\]', display: true }
+    ],
+    throwOnError: false
+  });
 }
 
 async function copyText(text) {
@@ -197,9 +277,7 @@ async function copyText(text) {
     try {
       await navigator.clipboard.writeText(text);
       return true;
-    } catch {
-      // Fallback
-    }
+    } catch { /* fallback */ }
   }
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -209,23 +287,156 @@ async function copyText(text) {
   document.body.appendChild(ta);
   ta.select();
   let ok = false;
-  try {
-    ok = document.execCommand('copy');
-  } catch {
-    ok = false;
-  }
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
   document.body.removeChild(ta);
   return ok;
 }
 
-/* Điều hướng tab có thanh trượt mượt */
+/* Prefs: theme, font scale, language, reduce motion */
+function applyPrefs() {
+  const { theme, fontSize, lang, reduceMotion } = state.prefs;
+
+  let resolvedTheme = theme;
+  if (theme === 'system') {
+    resolvedTheme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+      ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', resolvedTheme);
+
+  const scaleMap = { sm: '0.92', md: '1', lg: '1.12' };
+  document.documentElement.style.setProperty('--font-scale', scaleMap[fontSize] || '1');
+  document.body.classList.toggle('reduce-motion', Boolean(reduceMotion));
+
+  const dict = I18N[lang] || I18N.vi;
+  document.documentElement.lang = lang === 'en' ? 'en' : 'vi';
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  document.querySelectorAll('[data-theme-pref]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.themePref === theme);
+  });
+  document.querySelectorAll('[data-lang-pref]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.langPref === lang);
+  });
+  document.querySelectorAll('[data-font-pref]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.fontPref === fontSize);
+  });
+  document.getElementById('toggle-reduce-motion').checked = Boolean(reduceMotion);
+  document.getElementById('toggle-reminder').checked = Boolean(state.prefs.reminderEnabled);
+  document.getElementById('input-reminder-time').value = state.prefs.reminderTime || '20:00';
+  document.getElementById('input-nickname').value = state.prefs.nickname || '';
+
+  renderHomeStats();
+}
+
+function savePrefs() {
+  saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
+  applyPrefs();
+}
+
+/* Streak */
+function recordStudyActivity() {
+  const today = todayKey();
+  if (state.streak.lastDate === today) return;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yKey = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, '0')}-${String(yesterday.getDate()).padStart(2, '0')}`;
+
+  if (state.streak.lastDate === yKey) {
+    state.streak.count += 1;
+  } else {
+    state.streak.count = 1;
+  }
+  state.streak.lastDate = today;
+  saveJsonStorage(STORAGE_KEYS.STREAK, state.streak);
+  renderHomeStats();
+}
+
+/* Reminder when tab is open + .ics download */
+function setupReminderCheck() {
+  clearInterval(reminderTimer);
+  if (!state.prefs.reminderEnabled) return;
+  reminderTimer = setInterval(() => {
+    const now = new Date();
+    const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    if (hhmm === state.prefs.reminderTime && now.getSeconds() < 15) {
+      const last = sessionStorage.getItem('hocly_last_reminded');
+      if (last === todayKey()) return;
+      sessionStorage.setItem('hocly_last_reminded', todayKey());
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Học Lý GDPT 2018', { body: 'Đến giờ ôn tập Vật lý hôm nay rồi!' });
+      } else {
+        showToast('Đến giờ ôn tập Vật lý hôm nay rồi!');
+      }
+    }
+  }, 15000);
+}
+
+function downloadReminderIcs() {
+  const [hh = '20', mm = '00'] = (state.prefs.reminderTime || '20:00').split(':');
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+  const endH = String((Number(hh) + 1) % 24).padStart(2, '0');
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//HocLy//StudyReminder//VI',
+    'BEGIN:VEVENT',
+    `UID:hocly-daily-${Date.now()}@local`,
+    `DTSTART:${ymd}T${hh}${mm}00`,
+    `DTEND:${ymd}T${endH}${mm}00`,
+    'RRULE:FREQ=DAILY',
+    'SUMMARY:Ôn tập Vật lý (Học Lý)',
+    'DESCRIPTION:Dành 15-30 phút ôn lý thuyết và luyện tập câu hỏi cần ôn lại.',
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nhac-hoc-ly.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Đã tạo lịch nhắc nhac-hoc-ly.ics');
+}
+
+/* Questions category backward compatibility */
+function resolveCategory(q) {
+  if (q.category) return q.category;
+  return q.level === 'HSG Thành phố' ? 'hsg' : 'bai_hoc';
+}
+
+function syncMergedQuestions() {
+  const merged = [...state.baseQuestions];
+  state.customQuestions.forEach((cq) => {
+    const idx = merged.findIndex((q) => q.id === cq.id);
+    if (idx >= 0) merged[idx] = cq;
+    else merged.push(cq);
+  });
+  state.questions = merged;
+}
+
+function findChapterMeta(chapterId) {
+  if (!state.chaptersData) return null;
+  for (const gradeObj of state.chaptersData.grades) {
+    const found = gradeObj.chapters.find((ch) => ch.id === chapterId);
+    if (found) return { grade: gradeObj.grade, gradeTitle: gradeObj.title, ...found };
+  }
+  return null;
+}
+
+/* Sliding Navigation */
 function updateNavIndicator(tabName) {
   const indicator = document.getElementById('nav-indicator');
-  const order = ['practice', 'theory', 'import'];
+  const order = ['home', 'theory', 'practice'];
   const idx = Math.max(0, order.indexOf(tabName));
-  if (indicator) {
-    indicator.style.transform = `translateX(${idx * 100}%)`;
-  }
+  if (indicator) indicator.style.transform = `translateX(${idx * 100}%)`;
 }
 
 function switchTab(tabName) {
@@ -237,18 +448,308 @@ function switchTab(tabName) {
   });
 
   document.querySelectorAll('.tab-panel').forEach((panel) => {
-    const isMatch = panel.id === `tab-${tabName}`;
-    panel.hidden = !isMatch;
+    panel.hidden = panel.id !== `tab-${tabName}`;
   });
 
-  if (tabName === 'theory') {
-    renderMath(document.getElementById('theory-detail'));
-  } else if (tabName === 'practice') {
-    renderMath(document.getElementById('question-list'));
-  }
+  if (tabName === 'theory') renderMath(document.getElementById('theory-detail'));
+  else if (tabName === 'practice') renderMath(document.getElementById('question-list'));
+  else if (tabName === 'home') renderHomeStats();
 }
 
-/* Bộ lọc gập/mở */
+/* Tab Trang chủ */
+function renderHomeStats() {
+  const name = (state.prefs.nickname || '').trim();
+  const isEn = state.prefs.lang === 'en';
+  document.getElementById('home-greeting').textContent = name
+    ? (isEn ? `Welcome back, ${name}` : `Chào ${name}`)
+    : (isEn ? 'Welcome back' : 'Chào mừng quay lại');
+
+  document.getElementById('stat-graded').textContent = String(state.gradedIds.size);
+  document.getElementById('stat-review').textContent = String(state.reviewIds.size);
+  document.getElementById('stat-streak').textContent = String(state.streak.count || 0);
+}
+
+function renderDailyQuestion() {
+  const card = document.getElementById('daily-question-card');
+  if (!state.questions.length) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  const daySeed = Math.floor(Date.now() / 86400000);
+  const q = state.questions[daySeed % state.questions.length];
+  const chMeta = findChapterMeta(q.chapterId);
+  document.getElementById('daily-meta').textContent = `Lớp ${q.grade} · ${chMeta ? chMeta.name : q.chapterName} · ${q.type}`;
+  const excerptEl = document.getElementById('daily-excerpt');
+  excerptEl.innerHTML = formatQuestionHtml(q.question);
+  renderMath(excerptEl);
+
+  document.getElementById('btn-do-daily').onclick = () => {
+    const cat = resolveCategory(q);
+    state.track = cat === 'giua_ki' || cat === 'cuoi_ki' ? 'exam' : cat;
+    state.examSub = cat === 'giua_ki' || cat === 'cuoi_ki' ? cat : 'all';
+    state.filters = { grade: 'all', chapterId: 'all', level: 'all', type: 'all', province: 'all', reviewOnly: false };
+    syncTrackButtonsUI();
+    state.viewMode = 'focus';
+    syncViewButtonsUI();
+    const filtered = getFilteredQuestions();
+    state.focusIndex = Math.max(0, filtered.findIndex((item) => item.id === q.id));
+    switchTab('practice');
+    renderQuestions();
+  };
+}
+
+function renderArticles() {
+  const grid = document.getElementById('articles-grid');
+  const filtered = state.articleTopic === 'all'
+    ? state.articles
+    : state.articles.filter((a) => a.topic === state.articleTopic);
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty-state">Chưa có bài đọc cho chủ đề này.</div>';
+    return;
+  }
+
+  grid.innerHTML = filtered
+    .map(
+      (a) => `
+      <button type="button" class="article-card" data-article-id="${escapeHtml(a.id)}">
+        <div class="article-meta">${escapeHtml(a.topic)} · Lớp ${escapeHtml(a.grade)} · ${escapeHtml(a.readTime || '2 phút')}</div>
+        <h3 class="article-title">${escapeHtml(a.title)}</h3>
+        <p class="article-excerpt">${escapeHtml(a.excerpt)}</p>
+      </button>
+    `
+    )
+    .join('');
+
+  grid.querySelectorAll('.article-card').forEach((btn) => {
+    btn.addEventListener('click', () => openArticleDrawer(btn.dataset.articleId));
+  });
+}
+
+function openArticleDrawer(articleId) {
+  const a = state.articles.find((item) => item.id === articleId);
+  if (!a) return;
+  document.getElementById('article-drawer-meta').textContent = `${a.topic} · Lớp ${a.grade} · ${a.readTime || '2 phút'}`;
+  const body = document.getElementById('article-drawer-body');
+  body.innerHTML = `
+    <h2 style="margin:0 0 14px; font-size:1.22rem; line-height:1.35;" id="article-drawer-title">${escapeHtml(a.title)}</h2>
+    ${(a.paragraphs || []).map((p) => `<p style="margin:0 0 12px; font-size:0.95rem; line-height:1.72;">${escapeHtml(p)}</p>`).join('')}
+    <div style="margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+      <button type="button" class="btn btn-primary btn-sm" id="btn-article-jump-theory">Học chương liên quan →</button>
+    </div>
+  `;
+  renderMath(body);
+
+  document.getElementById('btn-article-jump-theory').onclick = () => {
+    closeArticleDrawer();
+    state.selectedChapterId = a.chapterId;
+    state.mobileTheoryGrade = a.grade;
+    syncMobileGradeChips();
+    renderTheoryRoadmap();
+    renderTheoryDetail();
+    switchTab('theory');
+  };
+
+  document.getElementById('article-backdrop').hidden = false;
+  document.getElementById('article-drawer').hidden = false;
+}
+
+function closeArticleDrawer() {
+  document.getElementById('article-backdrop').hidden = true;
+  document.getElementById('article-drawer').hidden = true;
+}
+
+/* Tab Lý thuyết (Video + Lý thuyết ngắn + Công thức + Bẫy) */
+function syncMobileGradeChips() {
+  document.querySelectorAll('[data-theory-grade]').forEach((b) => {
+    b.classList.toggle('is-active', Number(b.dataset.theoryGrade) === Number(state.mobileTheoryGrade));
+  });
+}
+
+function renderTheoryRoadmap() {
+  const roadmapEl = document.getElementById('theory-roadmap');
+  if (!state.chaptersData) return;
+  const availableIds = new Set(state.theoryList.map((t) => t.chapterId));
+
+  roadmapEl.innerHTML = state.chaptersData.grades
+    .map((gradeObj) => {
+      const isMobileActive = Number(gradeObj.grade) === Number(state.mobileTheoryGrade);
+      const chaptersHtml = gradeObj.chapters
+        .map((ch) => {
+          const hasTheory = availableIds.has(ch.id);
+          const isSelected = state.selectedChapterId === ch.id;
+          return `
+            <button type="button" class="chapter-item ${isSelected ? 'is-selected' : ''}" data-chapter-id="${escapeHtml(ch.id)}">
+              <span>${ch.order}. ${escapeHtml(ch.name)}</span>
+              ${hasTheory ? '<span class="chapter-dot" title="Có tóm tắt"></span>' : ''}
+            </button>
+          `;
+        })
+        .join('');
+      return `
+        <div class="roadmap-grade-group ${isMobileActive ? 'is-mobile-active' : ''}">
+          <h3 class="roadmap-grade-title">${escapeHtml(gradeObj.title)}</h3>
+          <div class="roadmap-chapters">${chaptersHtml}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  roadmapEl.querySelectorAll('.chapter-item').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.selectedChapterId = btn.dataset.chapterId;
+      const meta = findChapterMeta(state.selectedChapterId);
+      if (meta) state.mobileTheoryGrade = meta.grade;
+      syncMobileGradeChips();
+      renderTheoryRoadmap();
+      renderTheoryDetail();
+      if (window.innerWidth <= 768) {
+        document.getElementById('theory-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+}
+
+function renderTheoryDetail() {
+  const detailEl = document.getElementById('theory-detail');
+  const chMeta = findChapterMeta(state.selectedChapterId);
+  const theory = state.theoryList.find((t) => t.chapterId === state.selectedChapterId);
+
+  if (!chMeta) {
+    detailEl.innerHTML = '<div class="empty-state">Chọn một chương để xem lý thuyết.</div>';
+    return;
+  }
+
+  const videos = theory && Array.isArray(theory.videos) ? theory.videos : [];
+  const videoSectionHtml = videos.length
+    ? `<div class="video-list">
+        ${videos
+          .map(
+            (v) => `
+          <div class="video-card" data-yt-id="${escapeHtml(v.youtubeId || '')}">
+            <button type="button" class="video-trigger">
+              <span>▶ ${escapeHtml(v.title)}</span>
+              <span style="font-size:0.78rem; color:var(--text-soft);">${escapeHtml(v.duration || '')}</span>
+            </button>
+          </div>`
+          )
+          .join('')}
+       </div>`
+    : `<div class="video-placeholder">Chưa gắn video — thêm <code>youtubeId</code> vào <code>data/theory.json</code>.</div>`;
+
+  if (!theory) {
+    detailEl.innerHTML = `
+      <div class="theory-detail-header">
+        <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
+        <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
+      </div>
+      <h4 class="theory-subhead" style="margin-top:0;">Video bài giảng</h4>
+      ${videoSectionHtml}
+      <div class="empty-state" style="margin-top:16px;">
+        Chưa có thẻ lý thuyết cho chương này. Hiện có sẵn ở: Động học (10), Dao động (11), Vật lí nhiệt (12).
+      </div>
+      <div class="theory-cta-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện tập chương này →</button>
+      </div>
+    `;
+  } else {
+    const shortNotesHtml = (theory.shortNotes || []).map((n) => `<li>${escapeHtml(n)}</li>`).join('');
+    const formulasHtml = (theory.formulas || [])
+      .map(
+        (f) => `
+        <div class="formula-card">
+          <div class="formula-name">${escapeHtml(f.name)}</div>
+          <div class="formula-math">$$${f.latex}$$</div>
+        </div>`
+      )
+      .join('');
+    const trapsHtml = (theory.traps || []).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
+
+    detailEl.innerHTML = `
+      <div class="theory-detail-header">
+        <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
+        <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
+        <p class="theory-summary">${escapeHtml(theory.summary)}</p>
+      </div>
+
+      <h4 class="theory-subhead" style="margin-top:0;">Video bài giảng</h4>
+      ${videoSectionHtml}
+
+      ${shortNotesHtml ? `<h4 class="theory-subhead">Lý thuyết ngắn</h4><ul class="short-notes-list">${shortNotesHtml}</ul>` : ''}
+
+      <h4 class="theory-subhead">Tóm tắt công thức</h4>
+      <div class="formula-list">${formulasHtml}</div>
+
+      <div class="theory-traps">
+        <h4>Bẫy thường gặp</h4>
+        <ul>${trapsHtml}</ul>
+      </div>
+
+      <div class="theory-cta-row">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện tập chương này →</button>
+      </div>
+    `;
+  }
+
+  // Lazy-load YouTube iframe (chỉ tải khi người dùng bấm xem)
+  detailEl.querySelectorAll('.video-card').forEach((card) => {
+    const trigger = card.querySelector('.video-trigger');
+    const ytId = card.dataset.ytId;
+    if (!trigger || !ytId) return;
+    trigger.addEventListener('click', () => {
+      card.innerHTML = `
+        <div class="video-frame-wrap">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}?rel=0"
+            title="Video bài giảng Vật lý"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+            loading="lazy"
+          ></iframe>
+        </div>
+      `;
+    });
+  });
+
+  const jumpBtn = document.getElementById('btn-go-chapter-questions');
+  if (jumpBtn) {
+    jumpBtn.addEventListener('click', () => {
+      state.track = 'bai_hoc';
+      state.examSub = 'all';
+      syncTrackButtonsUI();
+      state.filters.grade = String(chMeta.grade);
+      document.getElementById('filter-grade').value = state.filters.grade;
+      updateChapterFilterOptions();
+      state.filters.chapterId = chMeta.id;
+      document.getElementById('filter-chapter').value = chMeta.id;
+      state.filters.reviewOnly = false;
+      state.focusIndex = 0;
+      switchTab('practice');
+      renderQuestions();
+    });
+  }
+
+  renderMath(detailEl);
+}
+
+/* Tab Luyện tập */
+function syncTrackButtonsUI() {
+  document.querySelectorAll('[data-track]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.track === state.track);
+  });
+  document.getElementById('exam-subfilter').hidden = state.track !== 'exam';
+  document.querySelectorAll('[data-exam-sub]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.examSub === state.examSub);
+  });
+}
+
+function syncViewButtonsUI() {
+  document.querySelectorAll('[data-view]').forEach((b) => {
+    b.classList.toggle('is-active', b.dataset.view === state.viewMode);
+  });
+}
+
 function setFilterPanelOpen(open) {
   state.isFilterOpen = Boolean(open);
   const shell = document.getElementById('filter-collapse');
@@ -266,10 +767,9 @@ function updateChapterFilterOptions() {
   select.innerHTML = '<option value="all">Tất cả chương</option>';
   if (!state.chaptersData) return;
 
-  const gradesToShow =
-    selectedGrade === 'all'
-      ? state.chaptersData.grades
-      : state.chaptersData.grades.filter((g) => String(g.grade) === String(selectedGrade));
+  const gradesToShow = selectedGrade === 'all'
+    ? state.chaptersData.grades
+    : state.chaptersData.grades.filter((g) => String(g.grade) === String(selectedGrade));
 
   gradesToShow.forEach((gradeObj) => {
     if (selectedGrade === 'all') {
@@ -301,7 +801,6 @@ function populateProvinceFilter() {
   const select = document.getElementById('filter-province');
   const prev = state.filters.province;
   const provinces = Array.from(new Set(state.questions.map((q) => q.province).filter(Boolean)));
-
   select.innerHTML = '<option value="all">Tất cả</option>';
   provinces.forEach((prov) => {
     const opt = document.createElement('option');
@@ -309,7 +808,6 @@ function populateProvinceFilter() {
     opt.textContent = prov;
     select.appendChild(opt);
   });
-
   state.filters.province = provinces.includes(prev) ? prev : 'all';
   select.value = state.filters.province;
 }
@@ -317,6 +815,15 @@ function populateProvinceFilter() {
 function getFilteredQuestions() {
   const f = state.filters;
   return state.questions.filter((q) => {
+    if (!f.reviewOnly) {
+      const cat = resolveCategory(q);
+      if (state.track === 'exam') {
+        if (state.examSub === 'all' && cat !== 'giua_ki' && cat !== 'cuoi_ki') return false;
+        if (state.examSub !== 'all' && cat !== state.examSub) return false;
+      } else if (cat !== state.track) {
+        return false;
+      }
+    }
     if (f.grade !== 'all' && String(q.grade) !== String(f.grade)) return false;
     if (f.chapterId !== 'all' && q.chapterId !== f.chapterId) return false;
     if (f.level !== 'all' && q.level !== f.level) return false;
@@ -331,41 +838,30 @@ function updateFilterBadges() {
   document.querySelectorAll('.review-count-val').forEach((el) => {
     el.textContent = String(state.reviewIds.size);
   });
-
   const reviewBtn = document.getElementById('btn-review-toggle');
-  if (reviewBtn) {
-    reviewBtn.classList.toggle('is-active', state.filters.reviewOnly);
-    reviewBtn.setAttribute('aria-pressed', String(state.filters.reviewOnly));
-  }
+  reviewBtn.classList.toggle('is-active', state.filters.reviewOnly);
+  reviewBtn.setAttribute('aria-pressed', String(state.filters.reviewOnly));
 
-  const activeKeys = ['grade', 'chapterId', 'level', 'type', 'province'].filter(
-    (k) => state.filters[k] !== 'all'
-  );
+  const activeKeys = ['grade', 'chapterId', 'level', 'type', 'province'].filter((k) => state.filters[k] !== 'all');
   const badge = document.getElementById('active-filter-badge');
-  if (badge) {
-    badge.textContent = String(activeKeys.length);
-    badge.hidden = activeKeys.length === 0;
-  }
+  badge.textContent = String(activeKeys.length);
+  badge.hidden = activeKeys.length === 0;
 
-  // Tóm tắt nhanh bộ lọc đang bật ngay cạnh nút
   const summaryBtn = document.getElementById('active-filter-summary');
-  if (summaryBtn) {
-    const parts = [];
-    if (state.filters.grade !== 'all') parts.push(`Lớp ${state.filters.grade}`);
-    if (state.filters.chapterId !== 'all') {
-      const ch = findChapterMeta(state.filters.chapterId);
-      if (ch) parts.push(ch.name);
-    }
-    if (state.filters.level !== 'all') parts.push(state.filters.level);
-    if (state.filters.type !== 'all') parts.push(state.filters.type);
-    if (state.filters.province !== 'all') parts.push(state.filters.province);
-
-    if (parts.length > 0) {
-      summaryBtn.textContent = parts.join(' · ');
-      summaryBtn.hidden = false;
-    } else {
-      summaryBtn.hidden = true;
-    }
+  const parts = [];
+  if (state.filters.grade !== 'all') parts.push(`Lớp ${state.filters.grade}`);
+  if (state.filters.chapterId !== 'all') {
+    const ch = findChapterMeta(state.filters.chapterId);
+    if (ch) parts.push(ch.name);
+  }
+  if (state.filters.level !== 'all') parts.push(state.filters.level);
+  if (state.filters.type !== 'all') parts.push(state.filters.type);
+  if (state.filters.province !== 'all') parts.push(state.filters.province);
+  if (parts.length) {
+    summaryBtn.textContent = parts.join(' · ');
+    summaryBtn.hidden = false;
+  } else {
+    summaryBtn.hidden = true;
   }
 }
 
@@ -375,28 +871,23 @@ function updateMcqScoreBanner(filtered) {
   const scoreEl = document.getElementById('score-banner');
   const gradeAllBtn = document.getElementById('btn-grade-all');
 
-  if (mcqs.length === 0) {
+  if (!mcqs.length) {
     actionsEl.hidden = true;
     scoreEl.hidden = true;
     return;
   }
 
   actionsEl.hidden = false;
-  if (gradeAllBtn) {
-    gradeAllBtn.hidden = state.viewMode === 'focus' && mcqs.length <= 1;
-  }
+  gradeAllBtn.hidden = state.viewMode === 'focus' && mcqs.length <= 1;
 
-  const gradedMcqs = mcqs.filter((q) => state.mcqGraded[q.id]);
-  if (gradedMcqs.length === 0) {
+  const graded = mcqs.filter((q) => state.mcqGraded[q.id]);
+  if (!graded.length) {
     scoreEl.hidden = true;
     return;
   }
-
-  const correctCount = gradedMcqs.filter(
-    (q) => state.mcqSelections[q.id] === q.correctAnswer
-  ).length;
-  const score10 = ((correctCount / mcqs.length) * 10).toFixed(1).replace('.', ',');
-  scoreEl.textContent = `${correctCount}/${mcqs.length} đúng · ${score10}đ`;
+  const correct = graded.filter((q) => state.mcqSelections[q.id] === q.correctAnswer).length;
+  const score10 = ((correct / mcqs.length) * 10).toFixed(1).replace('.', ',');
+  scoreEl.textContent = `${correct}/${mcqs.length} đúng · ${score10}đ`;
   scoreEl.hidden = false;
 }
 
@@ -404,10 +895,13 @@ function gradeMcqQuestion(q) {
   const chosen = state.mcqSelections[q.id];
   if (!chosen) return false;
   state.mcqGraded[q.id] = true;
+  state.gradedIds.add(q.id);
+  saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
   if (chosen !== q.correctAnswer) {
     state.reviewIds.add(q.id);
-    saveReviewIds();
+    saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
   }
+  recordStudyActivity();
   return true;
 }
 
@@ -418,7 +912,7 @@ function buildExaminerPrompt(q, studentAnswer) {
   const rubricText = (q.rubric || []).map((r) => `- ${r}`).join('\n');
   const answerText = studentAnswer && studentAnswer.trim()
     ? studentAnswer.trim()
-    : '(Mình sẽ đính kèm ảnh chụp bài làm viết tay ngay bên dưới — hãy đọc ảnh và chấm giúp mình.)';
+    : '(Mình sẽ đính kèm ảnh chụp bài làm viết tay bên dưới — hãy đọc ảnh và chấm giúp mình.)';
 
   return [
     'Hãy đóng vai giám khảo chấm thi Học sinh giỏi Vật lí THPT. Chấm bài làm sau dựa trên đề bài và đáp án chuẩn:',
@@ -438,10 +932,7 @@ function buildExaminerPrompt(q, studentAnswer) {
     stepsText || '(Chưa có lời giải mẫu)',
     rubricText ? `\nThang điểm:\n${rubricText}` : '',
     q.trap ? `\nLưu ý bẫy:\n${q.trap}` : ''
-  ]
-    .filter(Boolean)
-    .join('\n')
-    .trim();
+  ].filter(Boolean).join('\n').trim();
 }
 
 function buildAccordionHtml(title, innerHtml, isOpen = false) {
@@ -454,9 +945,7 @@ function buildAccordionHtml(title, innerHtml, isOpen = false) {
         </svg>
       </button>
       <div class="accordion-content">
-        <div class="accordion-inner">
-          <div class="accordion-body">${innerHtml}</div>
-        </div>
+        <div class="accordion-inner"><div class="accordion-body">${innerHtml}</div></div>
       </div>
     </div>
   `;
@@ -464,15 +953,15 @@ function buildAccordionHtml(title, innerHtml, isOpen = false) {
 
 function buildQuestionCardHtml(q) {
   const chMeta = findChapterMeta(q.chapterId);
-  const chapterText = chMeta ? chMeta.name : q.chapterName || '';
   const metaParts = [`Lớp ${q.grade}`];
-  if (chapterText) metaParts.push(chapterText);
+  if (chMeta) metaParts.push(chMeta.name);
+  else if (q.chapterName) metaParts.push(q.chapterName);
   if (q.level) metaParts.push(q.level);
   if (q.province) metaParts.push(q.province);
 
   const isMarkedReview = state.reviewIds.has(q.id);
   const reviewDotHtml = isMarkedReview
-    ? `<span class="meta-review-dot"><span class="dot-amber" aria-hidden="true"></span>Ôn lại</span>`
+    ? '<span class="meta-review-dot"><span class="dot-amber" aria-hidden="true"></span>Ôn lại</span>'
     : '';
 
   let bodyHtml = '';
@@ -483,50 +972,34 @@ function buildQuestionCardHtml(q) {
 
     const optionRows = Object.entries(q.options)
       .map(([key, val]) => {
-        let optClass = 'mcq-option';
+        let cls = 'mcq-option';
         if (isGraded) {
-          if (key === q.correctAnswer) optClass += ' is-correct';
-          else if (key === chosen && chosen !== q.correctAnswer) optClass += ' is-wrong';
+          if (key === q.correctAnswer) cls += ' is-correct';
+          else if (key === chosen && chosen !== q.correctAnswer) cls += ' is-wrong';
         } else if (key === chosen) {
-          optClass += ' is-selected';
+          cls += ' is-selected';
         }
         return `
-          <label class="${optClass}">
+          <label class="${cls}">
             <input type="radio" name="mcq-${escapeHtml(q.id)}" value="${escapeHtml(key)}" ${key === chosen ? 'checked' : ''} />
             <span class="mcq-key">${escapeHtml(key)}.</span>
             <span>${escapeHtml(val)}</span>
-          </label>
-        `;
-      })
-      .join('');
+          </label>`;
+      }).join('');
 
     const stepsHtml = (q.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('');
     const feedbackHtml = isGraded
-      ? `<span class="grade-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">${
-          isCorrect ? 'Chính xác' : `Sai · Đáp án đúng: ${escapeHtml(q.correctAnswer)}`
-        }</span>`
+      ? `<span class="grade-feedback ${isCorrect ? 'is-correct' : 'is-wrong'}">${isCorrect ? 'Chính xác' : `Sai · Đáp án: ${escapeHtml(q.correctAnswer)}`}</span>`
       : '';
-
-    const solutionInner = `
-      <div class="answer-line">Đáp án: ${escapeHtml(q.correctAnswer)}</div>
-      <ol class="step-list">${stepsHtml}</ol>
-      ${q.trap ? `<div class="trap-box"><strong>Bẫy lý thuyết</strong>${escapeHtml(q.trap)}</div>` : ''}
-    `;
 
     bodyHtml = `
       <div class="mcq-options">${optionRows}</div>
       <div class="question-actions-row">
-        <button type="button" class="btn btn-primary btn-sm btn-grade-single" data-qid="${escapeHtml(q.id)}">
-          ${isGraded ? 'Chấm lại' : 'Chấm điểm'}
-        </button>
-        ${
-          isMarkedReview
-            ? `<button type="button" class="btn btn-ghost btn-sm btn-unmark-review" data-qid="${escapeHtml(q.id)}">Bỏ ôn lại</button>`
-            : ''
-        }
+        <button type="button" class="btn btn-primary btn-sm btn-grade-single" data-qid="${escapeHtml(q.id)}">${isGraded ? 'Chấm lại' : 'Chấm điểm'}</button>
+        ${isMarkedReview ? `<button type="button" class="btn btn-ghost btn-sm btn-unmark-review" data-qid="${escapeHtml(q.id)}">Bỏ ôn lại</button>` : ''}
         ${feedbackHtml}
       </div>
-      ${buildAccordionHtml('Xem lời giải', solutionInner, isGraded)}
+      ${buildAccordionHtml('Xem lời giải', `<div class="answer-line">Đáp án: ${escapeHtml(q.correctAnswer)}</div><ol class="step-list">${stepsHtml}</ol>${q.trap ? `<div class="trap-box"><strong>Bẫy lý thuyết</strong>${escapeHtml(q.trap)}</div>` : ''}`, isGraded)}
     `;
   } else {
     const draft = state.essayDrafts[q.id] || '';
@@ -534,38 +1007,18 @@ function buildQuestionCardHtml(q) {
     const stepsHtml = (q.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('');
     const rubricHtml = (q.rubric || []).map((r) => `<li>${escapeHtml(r)}</li>`).join('');
 
-    const solutionInner = `
-      <ol class="step-list">${stepsHtml}</ol>
-      ${rubricHtml ? `<div class="rubric-box"><h4>Thang điểm tham khảo</h4><ul class="rubric-list">${rubricHtml}</ul></div>` : ''}
-      ${q.trap ? `<div class="trap-box"><strong>Điều kiện biên &amp; bẫy</strong>${escapeHtml(q.trap)}</div>` : ''}
-    `;
-
     bodyHtml = `
       <div class="essay-work-box">
-        <label class="input-label" for="essay-${escapeHtml(q.id)}">Bài làm nháp (tùy chọn — có thể chụp ảnh gửi sang Gemini)</label>
-        <textarea
-          id="essay-${escapeHtml(q.id)}"
-          class="essay-input"
-          rows="3"
-          data-qid="${escapeHtml(q.id)}"
-          placeholder="Gõ tóm tắt các bước làm hoặc để trống nếu muốn đính kèm ảnh viết tay..."
-        >${escapeHtml(draft)}</textarea>
+        <label class="input-label" for="essay-${escapeHtml(q.id)}">Bài làm nháp (tùy chọn — có thể chụp ảnh gửi Gemini)</label>
+        <textarea id="essay-${escapeHtml(q.id)}" class="essay-input" rows="3" data-qid="${escapeHtml(q.id)}" placeholder="Gõ tóm tắt các bước làm hoặc để trống nếu gửi ảnh viết tay...">${escapeHtml(draft)}</textarea>
       </div>
       <div class="question-actions-row">
-        <button type="button" class="btn btn-primary btn-sm btn-grade-gemini" data-qid="${escapeHtml(q.id)}">
-          Chấm bằng Gemini
-        </button>
-        <button type="button" class="btn btn-surface btn-sm btn-copy-only" data-qid="${escapeHtml(q.id)}">
-          Chỉ copy
-        </button>
-        ${
-          isMarkedReview
-            ? `<button type="button" class="btn btn-ghost btn-sm btn-unmark-review" data-qid="${escapeHtml(q.id)}">Bỏ ôn lại</button>`
-            : ''
-        }
+        <button type="button" class="btn btn-primary btn-sm btn-grade-gemini" data-qid="${escapeHtml(q.id)}">Chấm bằng Gemini</button>
+        <button type="button" class="btn btn-surface btn-sm btn-copy-only" data-qid="${escapeHtml(q.id)}">Chỉ copy</button>
+        ${isMarkedReview ? `<button type="button" class="btn btn-ghost btn-sm btn-unmark-review" data-qid="${escapeHtml(q.id)}">Bỏ ôn lại</button>` : ''}
       </div>
       ${hintsHtml ? buildAccordionHtml('Gợi ý tư duy', `<ul class="hint-list">${hintsHtml}</ul>`, false) : ''}
-      ${buildAccordionHtml('Xem lời giải', solutionInner, false)}
+      ${buildAccordionHtml('Xem lời giải', `<ol class="step-list">${stepsHtml}</ol>${rubricHtml ? `<div class="rubric-box"><h4>Thang điểm tham khảo</h4><ul class="rubric-list">${rubricHtml}</ul></div>` : ''}${q.trap ? `<div class="trap-box"><strong>Điều kiện biên &amp; bẫy</strong>${escapeHtml(q.trap)}</div>` : ''}`, false)}
     `;
   }
 
@@ -581,68 +1034,54 @@ function buildQuestionCardHtml(q) {
   `;
 }
 
-/* Cập nhật cục bộ đúng 1 thẻ câu hỏi — không giật cuộn, không nháy KaTeX */
 function updateSingleQuestionCard(qid) {
   const q = state.questions.find((item) => item.id === qid);
-  const existingCard = document.querySelector(`.question-card[data-question-id="${CSS.escape(qid)}"]`);
-  if (!q || !existingCard) {
+  const existing = document.querySelector(`.question-card[data-question-id="${CSS.escape(qid)}"]`);
+  if (!q || !existing) {
     renderQuestions();
     return;
   }
-  const wrapper = document.createElement('div');
-  wrapper.innerHTML = buildQuestionCardHtml(q);
-  const newCard = wrapper.firstElementChild;
-  existingCard.replaceWith(newCard);
-  bindQuestionCardEvents(newCard);
-  renderMath(newCard);
-
-  const filtered = getFilteredQuestions();
+  const wrap = document.createElement('div');
+  wrap.innerHTML = buildQuestionCardHtml(q);
+  const next = wrap.firstElementChild;
+  existing.replaceWith(next);
+  bindQuestionCardEvents(next);
+  renderMath(next);
   updateFilterBadges();
-  updateMcqScoreBanner(filtered);
+  updateMcqScoreBanner(getFilteredQuestions());
 }
 
 function renderQuestions() {
   const listEl = document.getElementById('question-list');
   const summaryEl = document.getElementById('practice-summary');
-  const focusProgressWrap = document.getElementById('focus-progress-wrap');
-  const focusProgressBar = document.getElementById('focus-progress-bar');
+  const focusWrap = document.getElementById('focus-progress-wrap');
+  const focusBar = document.getElementById('focus-progress-bar');
   const focusNav = document.getElementById('focus-nav');
   const filtered = getFilteredQuestions();
 
   updateFilterBadges();
   updateMcqScoreBanner(filtered);
+  summaryEl.textContent = state.filters.reviewOnly ? `Ôn lại: ${filtered.length} câu` : `${filtered.length} câu hỏi`;
 
-  summaryEl.textContent = state.filters.reviewOnly
-    ? `Ôn lại: ${filtered.length} câu`
-    : `${filtered.length} / ${state.questions.length} câu`;
-
-  if (filtered.length === 0) {
-    focusProgressWrap.hidden = true;
+  if (!filtered.length) {
+    focusWrap.hidden = true;
     focusNav.hidden = true;
-    listEl.innerHTML = `
-      <div class="empty-state">
-        <strong>Không có câu hỏi phù hợp.</strong><br />
-        ${state.filters.reviewOnly ? 'Chưa có câu sai nào được lưu trong Ôn lại.' : 'Thử mở Bộ lọc để đổi điều kiện.'}
-      </div>
-    `;
+    listEl.innerHTML = `<div class="empty-state">Chưa có câu hỏi ở phân khu này. Bạn có thể nạp thêm đề trong <strong>Cài đặt → Nạp đề</strong>.</div>`;
     return;
   }
 
   let toRender = filtered;
   if (state.viewMode === 'focus') {
-    if (state.focusIndex >= filtered.length) state.focusIndex = filtered.length - 1;
-    if (state.focusIndex < 0) state.focusIndex = 0;
+    state.focusIndex = Math.max(0, Math.min(state.focusIndex, filtered.length - 1));
     toRender = [filtered[state.focusIndex]];
-
-    const pct = Math.round(((state.focusIndex + 1) / filtered.length) * 100);
-    focusProgressBar.style.width = `${pct}%`;
-    focusProgressWrap.hidden = false;
+    focusBar.style.width = `${Math.round(((state.focusIndex + 1) / filtered.length) * 100)}%`;
+    focusWrap.hidden = false;
     focusNav.hidden = filtered.length <= 1;
     document.getElementById('focus-counter').textContent = `${state.focusIndex + 1} / ${filtered.length}`;
     document.getElementById('btn-focus-prev').disabled = state.focusIndex === 0;
     document.getElementById('btn-focus-next').disabled = state.focusIndex === filtered.length - 1;
   } else {
-    focusProgressWrap.hidden = true;
+    focusWrap.hidden = true;
     focusNav.hidden = true;
   }
 
@@ -667,8 +1106,7 @@ function bindQuestionCardEvents(root) {
       const qid = card.dataset.questionId;
       state.mcqSelections[qid] = e.target.value;
       card.querySelectorAll('.mcq-option').forEach((lbl) => {
-        const input = lbl.querySelector('input');
-        lbl.classList.toggle('is-selected', input.checked && !state.mcqGraded[qid]);
+        lbl.classList.toggle('is-selected', lbl.querySelector('input').checked && !state.mcqGraded[qid]);
       });
     });
   });
@@ -676,7 +1114,7 @@ function bindQuestionCardEvents(root) {
   root.querySelectorAll('.btn-grade-single').forEach((btn) => {
     btn.addEventListener('click', () => {
       const qid = btn.dataset.qid;
-      const q = state.questions.find((item) => item.id === qid);
+      const q = state.questions.find((i) => i.id === qid);
       if (!q) return;
       if (!state.mcqSelections[qid]) {
         showToast('Hãy chọn 1 đáp án trước khi chấm');
@@ -691,8 +1129,8 @@ function bindQuestionCardEvents(root) {
     btn.addEventListener('click', () => {
       const qid = btn.dataset.qid;
       state.reviewIds.delete(qid);
-      saveReviewIds();
-      showToast('Đã bỏ khỏi danh sách Ôn lại');
+      saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
+      showToast('Đã bỏ khỏi Ôn lại');
       if (state.filters.reviewOnly) renderQuestions();
       else updateSingleQuestionCard(qid);
     });
@@ -708,12 +1146,12 @@ function bindQuestionCardEvents(root) {
   root.querySelectorAll('.btn-grade-gemini').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const qid = btn.dataset.qid;
-      const q = state.questions.find((item) => item.id === qid);
+      const q = state.questions.find((i) => i.id === qid);
       if (!q) return;
+      recordStudyActivity();
       const ta = document.getElementById(`essay-${qid}`);
-      const prompt = buildExaminerPrompt(q, ta ? ta.value : state.essayDrafts[qid] || '');
-      const ok = await copyText(prompt);
-      showToast(ok ? 'Đã copy prompt — dán vào Gemini' : 'Không copy được, thử lại nhé');
+      const ok = await copyText(buildExaminerPrompt(q, ta ? ta.value : state.essayDrafts[qid] || ''));
+      showToast(ok ? 'Đã copy prompt — dán vào Gemini' : 'Không copy được');
       window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
     });
   });
@@ -721,157 +1159,46 @@ function bindQuestionCardEvents(root) {
   root.querySelectorAll('.btn-copy-only').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const qid = btn.dataset.qid;
-      const q = state.questions.find((item) => item.id === qid);
+      const q = state.questions.find((i) => i.id === qid);
       if (!q) return;
       const ta = document.getElementById(`essay-${qid}`);
-      const prompt = buildExaminerPrompt(q, ta ? ta.value : state.essayDrafts[qid] || '');
-      const ok = await copyText(prompt);
+      const ok = await copyText(buildExaminerPrompt(q, ta ? ta.value : state.essayDrafts[qid] || ''));
       showToast(ok ? 'Đã copy prompt chấm bài' : 'Không copy được');
     });
   });
 }
 
-/* Tab Lý thuyết */
-function renderTheoryRoadmap() {
-  const roadmapEl = document.getElementById('theory-roadmap');
-  if (!state.chaptersData) return;
-  const availableIds = new Set(state.theoryList.map((t) => t.chapterId));
-
-  roadmapEl.innerHTML = state.chaptersData.grades
-    .map((gradeObj) => {
-      const isMobileActive = Number(gradeObj.grade) === Number(state.mobileTheoryGrade);
-      const chaptersHtml = gradeObj.chapters
-        .map((ch) => {
-          const hasTheory = availableIds.has(ch.id);
-          const isSelected = state.selectedChapterId === ch.id;
-          return `
-            <button type="button" class="chapter-item ${isSelected ? 'is-selected' : ''}" data-chapter-id="${escapeHtml(ch.id)}">
-              <span>${ch.order}. ${escapeHtml(ch.name)}</span>
-              ${hasTheory ? '<span class="chapter-dot" title="Có tóm tắt"></span>' : ''}
-            </button>
-          `;
-        })
-        .join('');
-
-      return `
-        <div class="roadmap-grade-group ${isMobileActive ? 'is-mobile-active' : ''}">
-          <h3 class="roadmap-grade-title">${escapeHtml(gradeObj.title)}</h3>
-          <div class="roadmap-chapters">${chaptersHtml}</div>
-        </div>
-      `;
-    })
-    .join('');
-
-  roadmapEl.querySelectorAll('.chapter-item').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.selectedChapterId = btn.dataset.chapterId;
-      const meta = findChapterMeta(state.selectedChapterId);
-      if (meta) state.mobileTheoryGrade = meta.grade;
-      renderTheoryRoadmap();
-      renderTheoryDetail();
-      if (window.innerWidth <= 768) {
-        document.getElementById('theory-detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
-  });
+/* Settings drawer & Import modal */
+function openSettings() {
+  document.getElementById('settings-backdrop').hidden = false;
+  document.getElementById('settings-drawer').hidden = false;
+  document.getElementById('btn-open-settings').setAttribute('aria-expanded', 'true');
+  state.wipeArmed = false;
+  document.getElementById('btn-wipe-data').textContent = (I18N[state.prefs.lang] || I18N.vi).btnWipe;
 }
 
-function renderTheoryDetail() {
-  const detailEl = document.getElementById('theory-detail');
-  const chMeta = findChapterMeta(state.selectedChapterId);
-  const theory = state.theoryList.find((t) => t.chapterId === state.selectedChapterId);
-
-  if (!chMeta) {
-    detailEl.innerHTML = '<div class="empty-state">Chọn một chương để xem lý thuyết.</div>';
-    return;
-  }
-
-  if (!theory) {
-    detailEl.innerHTML = `
-      <div class="theory-detail-header">
-        <div>
-          <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
-          <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện chương này</button>
-      </div>
-      <div class="empty-state">
-        Chưa có thẻ tóm tắt cho chương này.<br />
-        Hiện có sẵn ở: Động học (10), Dao động (11), Vật lí nhiệt (12).
-      </div>
-    `;
-  } else {
-    const formulasHtml = (theory.formulas || [])
-      .map(
-        (f) => `
-        <div class="formula-card">
-          <div class="formula-name">${escapeHtml(f.name)}</div>
-          <div class="formula-math">$$${f.latex}$$</div>
-        </div>
-      `
-      )
-      .join('');
-    const trapsHtml = (theory.traps || []).map((t) => `<li>${escapeHtml(t)}</li>`).join('');
-
-    detailEl.innerHTML = `
-      <div class="theory-detail-header">
-        <div>
-          <div class="theory-kicker">Lớp ${escapeHtml(chMeta.grade)} · Chương ${chMeta.order}</div>
-          <h3 class="theory-detail-title">${escapeHtml(chMeta.name)}</h3>
-          <p class="theory-summary">${escapeHtml(theory.summary)}</p>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" id="btn-go-chapter-questions">Luyện chương này</button>
-      </div>
-      <div class="formula-list">${formulasHtml}</div>
-      <div class="theory-traps">
-        <h4>Bẫy thường gặp</h4>
-        <ul>${trapsHtml}</ul>
-      </div>
-    `;
-  }
-
-  const jumpBtn = document.getElementById('btn-go-chapter-questions');
-  if (jumpBtn) {
-    jumpBtn.addEventListener('click', () => {
-      state.filters.grade = String(chMeta.grade);
-      document.getElementById('filter-grade').value = state.filters.grade;
-      updateChapterFilterOptions();
-      state.filters.chapterId = chMeta.id;
-      document.getElementById('filter-chapter').value = chMeta.id;
-      state.focusIndex = 0;
-      switchTab('practice');
-      renderQuestions();
-    });
-  }
-
-  renderMath(detailEl);
+function closeSettings() {
+  document.getElementById('settings-backdrop').hidden = true;
+  document.getElementById('settings-drawer').hidden = true;
+  document.getElementById('btn-open-settings').setAttribute('aria-expanded', 'false');
 }
 
-/* Tab Nạp đề: gộp chung / tách đề-đáp án / xem trước / xuất JSON */
-function showImportStatus(message, isError) {
-  const el = document.getElementById('import-status');
-  el.textContent = message;
-  el.className = `import-status ${isError ? 'is-error' : 'is-success'}`;
-  el.hidden = false;
+function openImportModal() {
+  closeSettings();
+  document.getElementById('import-backdrop').hidden = false;
+  document.getElementById('import-modal').hidden = false;
 }
 
-function updateImportedUI() {
-  const clearBtn = document.getElementById('btn-clear-imported');
-  document.getElementById('imported-count').textContent = String(state.customQuestions.length);
-  clearBtn.hidden = state.customQuestions.length === 0;
+function closeImportModal() {
+  document.getElementById('import-backdrop').hidden = true;
+  document.getElementById('import-modal').hidden = true;
 }
 
 function normalizeQuestionItem(item, index) {
-  if (!item || typeof item !== 'object') {
-    throw new Error(`Phần tử #${index + 1} không phải JSON hợp lệ.`);
-  }
+  if (!item || typeof item !== 'object') throw new Error(`Phần tử #${index + 1} không hợp lệ.`);
   const grade = Number(item.grade);
-  if (![10, 11, 12].includes(grade)) {
-    throw new Error(`Câu #${index + 1}: "grade" phải là 10, 11 hoặc 12.`);
-  }
-  if (!item.question || typeof item.question !== 'string') {
-    throw new Error(`Câu #${index + 1}: thiếu "question".`);
-  }
+  if (![10, 11, 12].includes(grade)) throw new Error(`Câu #${index + 1}: "grade" phải là 10, 11 hoặc 12.`);
+  if (!item.question || typeof item.question !== 'string') throw new Error(`Câu #${index + 1}: thiếu "question".`);
   const type = item.type === 'Tự luận' ? 'Tự luận' : 'Trắc nghiệm';
   if (type === 'Trắc nghiệm' && (!item.options || typeof item.options !== 'object')) {
     throw new Error(`Câu #${index + 1}: trắc nghiệm cần có "options".`);
@@ -882,6 +1209,7 @@ function normalizeQuestionItem(item, index) {
     grade,
     chapterId: item.chapterId || `${grade}-1`,
     chapterName: item.chapterName || (chMeta ? chMeta.name : 'Tự chọn'),
+    category: item.category || (item.level === 'HSG Thành phố' ? 'hsg' : 'bai_hoc'),
     level: item.level || 'Phổ thông',
     type,
     province: item.province || 'Đề tự nạp',
@@ -893,6 +1221,18 @@ function normalizeQuestionItem(item, index) {
     rubric: Array.isArray(item.rubric) ? item.rubric : [],
     trap: item.trap || ''
   };
+}
+
+function showImportStatus(msg, isError) {
+  const el = document.getElementById('import-status');
+  el.textContent = msg;
+  el.className = `import-status ${isError ? 'is-error' : 'is-success'}`;
+  el.hidden = false;
+}
+
+function updateImportedUI() {
+  document.getElementById('imported-count').textContent = String(state.customQuestions.length);
+  document.getElementById('btn-clear-imported').hidden = state.customQuestions.length === 0;
 }
 
 function buildImportPreview() {
@@ -914,78 +1254,54 @@ function buildImportPreview() {
       if (!qText) throw new Error('Hãy nhập hoặc chọn file Đề bài (.json).');
       const qParsed = JSON.parse(qText);
       const qList = Array.isArray(qParsed) ? qParsed : [qParsed];
-
       const answerMap = new Map();
       if (aText) {
         const aParsed = JSON.parse(aText);
-        const aList = Array.isArray(aParsed) ? aParsed : [aParsed];
-        aList.forEach((ans) => {
+        (Array.isArray(aParsed) ? aParsed : [aParsed]).forEach((ans) => {
           if (ans && ans.id) answerMap.set(String(ans.id), ans);
         });
       }
-
-      rawItems = qList.map((q) => {
-        const matched = q && q.id ? answerMap.get(String(q.id)) : null;
-        return matched ? { ...q, ...matched } : q;
-      });
+      rawItems = qList.map((q) => (q && q.id && answerMap.has(String(q.id)) ? { ...q, ...answerMap.get(String(q.id)) } : q));
     }
 
-    if (rawItems.length === 0) throw new Error('Dữ liệu JSON đang trống.');
+    if (!rawItems.length) throw new Error('Dữ liệu JSON đang trống.');
     const items = rawItems.map(normalizeQuestionItem);
-
     const existingIds = new Set(state.questions.map((q) => q.id));
     let newCount = 0;
     let dupCount = 0;
     const flagged = [];
 
-    items.forEach((item) => {
-      if (existingIds.has(item.id)) dupCount += 1;
+    items.forEach((it) => {
+      if (existingIds.has(it.id)) dupCount += 1;
       else newCount += 1;
-
-      if (/\[(Cần kiểm tra hình|Cần kiểm tra đáp án|AI tự giải)\]/.test(item.question)) {
-        flagged.push(item.id);
-      }
+      if (/\[(Cần kiểm tra hình|Cần kiểm tra đáp án|AI tự giải)\]/.test(it.question)) flagged.push(it.id);
     });
 
     state.pendingImport = { items, newCount, dupCount, flagged };
-
     previewBox.innerHTML = `
       <div class="preview-stats">
-        <span>Tổng: ${items.length} câu</span>
+        <span>Tổng: ${items.length}</span>
         <span>Mới: ${newCount}</span>
         <span>Trùng ID: ${dupCount}</span>
       </div>
-      ${
-        flagged.length > 0
-          ? `<ul class="preview-flags"><li>Cần đối chiếu: ${escapeHtml(flagged.join(', '))}</li></ul>`
-          : ''
-      }
-      ${
-        dupCount > 0
-          ? `
-          <div class="preview-dup-choice">
-            <label><input type="radio" name="dup-mode" value="overwrite" checked /> Ghi đè câu trùng</label>
-            <label><input type="radio" name="dup-mode" value="skip" /> Bỏ qua câu trùng</label>
-          </div>`
-          : ''
-      }
-      <div class="toolbar-row" style="margin-bottom: 0;">
+      ${flagged.length ? `<ul class="preview-flags"><li>Cần đối chiếu: ${escapeHtml(flagged.join(', '))}</li></ul>` : ''}
+      ${dupCount > 0 ? `<div class="preview-dup-choice"><label><input type="radio" name="dup-mode" value="overwrite" checked /> Ghi đè câu trùng</label><label><input type="radio" name="dup-mode" value="skip" /> Bỏ qua câu trùng</label></div>` : ''}
+      <div class="toolbar-row" style="margin-bottom:0;">
         <button type="button" class="btn btn-primary btn-sm" id="btn-confirm-import">Lưu vào web</button>
         <button type="button" class="btn btn-ghost btn-sm" id="btn-cancel-import">Hủy</button>
       </div>
     `;
     previewBox.hidden = false;
 
-    document.getElementById('btn-cancel-import').addEventListener('click', () => {
+    document.getElementById('btn-cancel-import').onclick = () => {
       state.pendingImport = null;
       previewBox.hidden = true;
-    });
-
-    document.getElementById('btn-confirm-import').addEventListener('click', () => {
-      const dupRadio = previewBox.querySelector('input[name="dup-mode"]:checked');
-      const dupMode = dupRadio ? dupRadio.value : 'overwrite';
+    };
+    document.getElementById('btn-confirm-import').onclick = () => {
+      const r = previewBox.querySelector('input[name="dup-mode"]:checked');
+      const dupMode = r ? r.value : 'overwrite';
       commitPendingImport(dupMode);
-    });
+    };
   } catch (err) {
     showImportStatus(`Lỗi JSON: ${err.message}`, true);
   }
@@ -994,60 +1310,36 @@ function buildImportPreview() {
 function commitPendingImport(dupMode) {
   if (!state.pendingImport) return;
   const existingIds = new Set(state.questions.map((q) => q.id));
-  let savedCount = 0;
-
+  let saved = 0;
   state.pendingImport.items.forEach((nq) => {
-    const isDup = existingIds.has(nq.id);
-    if (isDup && dupMode === 'skip') return;
-
+    if (existingIds.has(nq.id) && dupMode === 'skip') return;
     const idx = state.customQuestions.findIndex((c) => c.id === nq.id);
     if (idx >= 0) state.customQuestions[idx] = nq;
     else state.customQuestions.push(nq);
-    savedCount += 1;
+    saved += 1;
   });
-
   saveJsonStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, state.customQuestions);
   syncMergedQuestions();
   populateProvinceFilter();
   updateImportedUI();
+  renderDailyQuestion();
   renderQuestions();
-
   state.pendingImport = null;
   document.getElementById('import-preview-box').hidden = true;
-  showImportStatus(`Đã lưu ${savedCount} câu hỏi. Mở mục "Luyện đề" để làm bài ngay.`, false);
-  showToast(`Đã lưu ${savedCount} câu hỏi mới`);
+  showImportStatus(`Đã lưu ${saved} câu hỏi.`, false);
+  showToast(`Đã lưu ${saved} câu hỏi mới`);
 }
 
-function exportMergedJson() {
-  const data = JSON.stringify(state.questions, null, 2);
-  const blob = new Blob([data], { type: 'application/json;charset=utf-8' });
+function exportJsonFile(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'questions.json';
+  a.download = filename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
-  showToast('Đã tải file questions.json tổng');
-}
-
-function resetAllFilters() {
-  state.filters = {
-    grade: 'all',
-    chapterId: 'all',
-    level: 'all',
-    type: 'all',
-    province: 'all',
-    reviewOnly: false
-  };
-  document.getElementById('filter-grade').value = 'all';
-  updateChapterFilterOptions();
-  document.getElementById('filter-level').value = 'all';
-  document.getElementById('filter-type').value = 'all';
-  document.getElementById('filter-province').value = 'all';
-  state.focusIndex = 0;
-  renderQuestions();
 }
 
 function readJsonFileIntoTextarea(fileInput, textareaId) {
@@ -1059,79 +1351,115 @@ function readJsonFileIntoTextarea(fileInput, textareaId) {
       document.getElementById(textareaId).value = String(reader.result || '');
       showToast(`Đã nạp ${file.name}`);
     };
-    reader.onerror = () => showImportStatus('Không đọc được file đã chọn.', true);
     reader.readAsText(file, 'utf-8');
     e.target.value = '';
   });
 }
 
 function bindEvents() {
-  document.getElementById('btn-theme-toggle').addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    applyTheme(cur === 'dark' ? 'light' : 'dark');
-  });
-
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  // Đóng/mở Bộ lọc trên cả máy tính & điện thoại
-  const toggleBtn = document.getElementById('btn-toggle-filters');
+  // Home quick buttons
+  document.getElementById('quick-lesson').addEventListener('click', () => {
+    state.track = 'bai_hoc';
+    state.filters.reviewOnly = false;
+    syncTrackButtonsUI();
+    switchTab('practice');
+    renderQuestions();
+  });
+  document.getElementById('quick-exam').addEventListener('click', () => {
+    state.track = 'exam';
+    state.examSub = 'all';
+    state.filters.reviewOnly = false;
+    syncTrackButtonsUI();
+    switchTab('practice');
+    renderQuestions();
+  });
+  document.getElementById('quick-hsg').addEventListener('click', () => {
+    state.track = 'hsg';
+    state.filters.reviewOnly = false;
+    syncTrackButtonsUI();
+    switchTab('practice');
+    renderQuestions();
+  });
+
+  // Article topic filter
+  document.querySelectorAll('[data-article-topic]').forEach((b) => {
+    b.addEventListener('click', () => {
+      state.articleTopic = b.dataset.articleTopic;
+      document.querySelectorAll('[data-article-topic]').forEach((p) => {
+        p.classList.toggle('is-active', p.dataset.articleTopic === state.articleTopic);
+      });
+      renderArticles();
+    });
+  });
+
+  document.getElementById('btn-close-article').addEventListener('click', closeArticleDrawer);
+  document.getElementById('article-backdrop').addEventListener('click', closeArticleDrawer);
+
+  // Theory grade chips
+  document.querySelectorAll('[data-theory-grade]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.mobileTheoryGrade = Number(btn.dataset.theoryGrade);
+      syncMobileGradeChips();
+      renderTheoryRoadmap();
+    });
+  });
+
+  // Practice 4 tracks
+  document.querySelectorAll('[data-track]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.track = btn.dataset.track;
+      state.filters.reviewOnly = false;
+      state.focusIndex = 0;
+      syncTrackButtonsUI();
+      renderQuestions();
+    });
+  });
+
+  document.querySelectorAll('[data-exam-sub]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.examSub = btn.dataset.examSub;
+      state.focusIndex = 0;
+      syncTrackButtonsUI();
+      renderQuestions();
+    });
+  });
+
+  // Collapsible filter
   const filterWrap = document.getElementById('filter-wrap');
-  toggleBtn.addEventListener('click', () => setFilterPanelOpen(!state.isFilterOpen));
+  document.getElementById('btn-toggle-filters').addEventListener('click', () => setFilterPanelOpen(!state.isFilterOpen));
   document.getElementById('btn-close-filters').addEventListener('click', () => setFilterPanelOpen(false));
   document.getElementById('active-filter-summary').addEventListener('click', () => setFilterPanelOpen(!state.isFilterOpen));
 
   document.addEventListener('click', (e) => {
-    if (state.isFilterOpen && !filterWrap.contains(e.target)) {
-      setFilterPanelOpen(false);
-    }
+    if (state.isFilterOpen && !filterWrap.contains(e.target)) setFilterPanelOpen(false);
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && state.isFilterOpen) {
-      setFilterPanelOpen(false);
+    if (e.key === 'Escape') {
+      if (state.isFilterOpen) setFilterPanelOpen(false);
+      closeSettings();
+      closeArticleDrawer();
+      closeImportModal();
     }
-    if (state.activeTab === 'practice' && state.viewMode === 'focus' && document.activeElement.tagName !== 'TEXTAREA') {
-      if (e.key === 'ArrowRight') {
-        state.focusIndex += 1;
-        renderQuestions();
-      } else if (e.key === 'ArrowLeft') {
-        state.focusIndex -= 1;
-        renderQuestions();
-      }
+    if (state.activeTab === 'practice' && state.viewMode === 'focus' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'INPUT') {
+      if (e.key === 'ArrowRight') { state.focusIndex += 1; renderQuestions(); }
+      else if (e.key === 'ArrowLeft') { state.focusIndex -= 1; renderQuestions(); }
     }
   });
 
-  document.getElementById('filter-grade').addEventListener('change', (e) => {
-    state.filters.grade = e.target.value;
-    updateChapterFilterOptions();
-    state.focusIndex = 0;
-    renderQuestions();
-  });
-
-  document.getElementById('filter-chapter').addEventListener('change', (e) => {
-    state.filters.chapterId = e.target.value;
-    state.focusIndex = 0;
-    renderQuestions();
-  });
-
-  document.getElementById('filter-level').addEventListener('change', (e) => {
-    state.filters.level = e.target.value;
-    state.focusIndex = 0;
-    renderQuestions();
-  });
-
-  document.getElementById('filter-type').addEventListener('change', (e) => {
-    state.filters.type = e.target.value;
-    state.focusIndex = 0;
-    renderQuestions();
-  });
-
-  document.getElementById('filter-province').addEventListener('change', (e) => {
-    state.filters.province = e.target.value;
-    state.focusIndex = 0;
-    renderQuestions();
+  ['grade', 'chapter', 'level', 'type', 'province'].forEach((k) => {
+    const el = document.getElementById(`filter-${k}`);
+    el.addEventListener('change', (e) => {
+      const key = k === 'chapter' ? 'chapterId' : k;
+      state.filters[key] = e.target.value;
+      if (k === 'grade') updateChapterFilterOptions();
+      state.focusIndex = 0;
+      renderQuestions();
+    });
   });
 
   document.getElementById('btn-review-toggle').addEventListener('click', () => {
@@ -1141,61 +1469,175 @@ function bindEvents() {
   });
 
   document.getElementById('btn-reset-filters').addEventListener('click', () => {
-    resetAllFilters();
+    state.filters = { grade: 'all', chapterId: 'all', level: 'all', type: 'all', province: 'all', reviewOnly: false };
+    document.getElementById('filter-grade').value = 'all';
+    updateChapterFilterOptions();
+    document.getElementById('filter-level').value = 'all';
+    document.getElementById('filter-type').value = 'all';
+    document.getElementById('filter-province').value = 'all';
+    state.focusIndex = 0;
+    renderQuestions();
     showToast('Đã đặt lại bộ lọc');
   });
 
-  // Danh sách / Từng câu
   document.querySelectorAll('[data-view]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.viewMode = btn.dataset.view;
-      document.querySelectorAll('[data-view]').forEach((b) => {
-        b.classList.toggle('is-active', b.dataset.view === state.viewMode);
-      });
       state.focusIndex = 0;
+      syncViewButtonsUI();
       renderQuestions();
     });
   });
 
-  document.getElementById('btn-focus-prev').addEventListener('click', () => {
-    state.focusIndex -= 1;
-    renderQuestions();
-  });
-
-  document.getElementById('btn-focus-next').addEventListener('click', () => {
-    state.focusIndex += 1;
-    renderQuestions();
-  });
+  document.getElementById('btn-focus-prev').addEventListener('click', () => { state.focusIndex -= 1; renderQuestions(); });
+  document.getElementById('btn-focus-next').addEventListener('click', () => { state.focusIndex += 1; renderQuestions(); });
 
   document.getElementById('btn-grade-all').addEventListener('click', () => {
-    const filteredMcqs = getFilteredQuestions().filter((q) => q.type === 'Trắc nghiệm');
-    let gradedAny = false;
-    filteredMcqs.forEach((q) => {
-      if (state.mcqSelections[q.id]) {
-        gradeMcqQuestion(q);
-        gradedAny = true;
-      }
-    });
-    if (!gradedAny) {
-      showToast('Hãy chọn ít nhất 1 đáp án');
-      return;
-    }
+    const mcqs = getFilteredQuestions().filter((q) => q.type === 'Trắc nghiệm');
+    let any = false;
+    mcqs.forEach((q) => { if (state.mcqSelections[q.id]) { gradeMcqQuestion(q); any = true; } });
+    if (!any) { showToast('Hãy chọn ít nhất 1 đáp án'); return; }
     renderQuestions();
     showToast('Đã chấm điểm xong');
   });
 
-  // Lý thuyết: nút chọn nhanh lớp 10 / 11 / 12 trên điện thoại
-  document.querySelectorAll('[data-theory-grade]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.mobileTheoryGrade = Number(btn.dataset.theoryGrade);
-      document.querySelectorAll('[data-theory-grade]').forEach((b) => {
-        b.classList.toggle('is-active', Number(b.dataset.theoryGrade) === state.mobileTheoryGrade);
-      });
-      renderTheoryRoadmap();
-    });
+  // Settings drawer
+  document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+  document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+  document.getElementById('settings-backdrop').addEventListener('click', closeSettings);
+
+  document.querySelectorAll('[data-theme-pref]').forEach((b) => {
+    b.addEventListener('click', () => { state.prefs.theme = b.dataset.themePref; savePrefs(); });
+  });
+  document.querySelectorAll('[data-lang-pref]').forEach((b) => {
+    b.addEventListener('click', () => { state.prefs.lang = b.dataset.langPref; savePrefs(); });
+  });
+  document.querySelectorAll('[data-font-pref]').forEach((b) => {
+    b.addEventListener('click', () => { state.prefs.fontSize = b.dataset.fontPref; savePrefs(); });
+  });
+  document.getElementById('toggle-reduce-motion').addEventListener('change', (e) => {
+    state.prefs.reduceMotion = e.target.checked;
+    savePrefs();
   });
 
-  // Nạp đề: chuyển chế độ gộp / tách
+  document.getElementById('toggle-reminder').addEventListener('change', async (e) => {
+    state.prefs.reminderEnabled = e.target.checked;
+    if (e.target.checked && 'Notification' in window && Notification.permission === 'default') {
+      try { await Notification.requestPermission(); } catch { /* bỏ qua */ }
+    }
+    savePrefs();
+    setupReminderCheck();
+    showToast(e.target.checked ? 'Đã bật nhắc khi mở web' : 'Đã tắt nhắc');
+  });
+
+  document.getElementById('input-reminder-time').addEventListener('change', (e) => {
+    state.prefs.reminderTime = e.target.value || '20:00';
+    savePrefs();
+    setupReminderCheck();
+  });
+
+  document.getElementById('btn-download-ics').addEventListener('click', downloadReminderIcs);
+
+  document.getElementById('input-nickname').addEventListener('input', (e) => {
+    state.prefs.nickname = e.target.value.slice(0, 32);
+    saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
+    renderHomeStats();
+  });
+
+  document.getElementById('btn-backup-progress').addEventListener('click', () => {
+    exportJsonFile({
+      prefs: state.prefs,
+      reviewIds: Array.from(state.reviewIds),
+      gradedIds: Array.from(state.gradedIds),
+      streak: state.streak,
+      essayDrafts: state.essayDrafts,
+      customQuestions: state.customQuestions
+    }, 'hocly-backup.json');
+    showToast('Đã xuất file sao lưu hocly-backup.json');
+  });
+
+  document.getElementById('input-restore-progress').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || '{}'));
+        if (data.prefs) state.prefs = { ...DEFAULT_PREFS, ...data.prefs };
+        if (Array.isArray(data.reviewIds)) state.reviewIds = new Set(data.reviewIds);
+        if (Array.isArray(data.gradedIds)) state.gradedIds = new Set(data.gradedIds);
+        if (data.streak) state.streak = data.streak;
+        if (data.essayDrafts) state.essayDrafts = data.essayDrafts;
+        if (Array.isArray(data.customQuestions)) state.customQuestions = data.customQuestions;
+
+        saveJsonStorage(STORAGE_KEYS.PREFS, state.prefs);
+        saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
+        saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
+        saveJsonStorage(STORAGE_KEYS.STREAK, state.streak);
+        saveJsonStorage(STORAGE_KEYS.ESSAY_DRAFTS, state.essayDrafts);
+        saveJsonStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, state.customQuestions);
+
+        syncMergedQuestions();
+        applyPrefs();
+        populateProvinceFilter();
+        updateImportedUI();
+        renderDailyQuestion();
+        renderQuestions();
+        showToast('Đã khôi phục tiến độ thành công');
+      } catch {
+        showToast('File sao lưu không hợp lệ');
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+    e.target.value = '';
+  });
+
+  document.getElementById('btn-wipe-data').addEventListener('click', (e) => {
+    const btn = e.currentTarget;
+    if (!state.wipeArmed) {
+      state.wipeArmed = true;
+      btn.textContent = 'Bấm lần nữa để xác nhận xóa';
+      return;
+    }
+    Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
+    state.prefs = { ...DEFAULT_PREFS };
+    state.reviewIds = new Set();
+    state.gradedIds = new Set();
+    state.streak = { count: 0, lastDate: '' };
+    state.essayDrafts = {};
+    state.customQuestions = [];
+    state.mcqSelections = {};
+    state.mcqGraded = {};
+    state.wipeArmed = false;
+    syncMergedQuestions();
+    applyPrefs();
+    updateImportedUI();
+    renderQuestions();
+    closeSettings();
+    showToast('Đã xóa toàn bộ dữ liệu cục bộ');
+  });
+
+  // Import modal
+  document.getElementById('btn-open-import-modal').addEventListener('click', openImportModal);
+  document.getElementById('btn-close-import-modal').addEventListener('click', closeImportModal);
+  document.getElementById('import-backdrop').addEventListener('click', closeImportModal);
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    exportJsonFile(state.questions, 'questions.json');
+    showToast('Đã tải questions.json tổng');
+  });
+
+  document.getElementById('btn-clear-imported').addEventListener('click', () => {
+    state.customQuestions = [];
+    saveJsonStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
+    syncMergedQuestions();
+    populateProvinceFilter();
+    updateImportedUI();
+    renderDailyQuestion();
+    renderQuestions();
+    showToast('Đã xóa đề tự nạp');
+  });
+
   document.querySelectorAll('[data-import-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.importMode = btn.dataset.importMode;
@@ -1204,6 +1646,8 @@ function bindEvents() {
       });
       document.getElementById('import-pane-merged').hidden = state.importMode !== 'merged';
       document.getElementById('import-pane-split').hidden = state.importMode !== 'split';
+      document.getElementById('import-pane-prompt').hidden = state.importMode !== 'prompt';
+      document.getElementById('import-action-bar').hidden = state.importMode === 'prompt';
       document.getElementById('import-preview-box').hidden = true;
     });
   });
@@ -1218,23 +1662,9 @@ function bindEvents() {
   });
 
   document.getElementById('btn-preview-import').addEventListener('click', buildImportPreview);
-  document.getElementById('btn-export-json').addEventListener('click', exportMergedJson);
 
-  document.getElementById('btn-clear-imported').addEventListener('click', () => {
-    state.customQuestions = [];
-    saveJsonStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
-    syncMergedQuestions();
-    populateProvinceFilter();
-    updateImportedUI();
-    renderQuestions();
-    showImportStatus('Đã xóa toàn bộ đề tự nạp.', false);
-    showToast('Đã xóa đề tự nạp');
-  });
-
-  // Tạo prompt tách đề
   const promptPreview = document.getElementById('extract-prompt-preview');
   promptPreview.value = EXTRACT_PROMPTS[state.promptMode];
-
   document.querySelectorAll('[data-prompt-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.promptMode = btn.dataset.promptMode;
@@ -1252,23 +1682,28 @@ function bindEvents() {
 }
 
 async function init() {
-  initTheme();
-  state.reviewIds = loadReviewIds();
+  state.prefs = { ...DEFAULT_PREFS, ...loadJsonStorage(STORAGE_KEYS.PREFS, {}) };
+  state.reviewIds = new Set(loadJsonStorage(STORAGE_KEYS.REVIEW_IDS, []));
+  state.gradedIds = new Set(loadJsonStorage(STORAGE_KEYS.GRADED_IDS, []));
   state.customQuestions = loadJsonStorage(STORAGE_KEYS.CUSTOM_QUESTIONS, []);
   if (!Array.isArray(state.customQuestions)) state.customQuestions = [];
   state.essayDrafts = loadJsonStorage(STORAGE_KEYS.ESSAY_DRAFTS, {});
-  if (!state.essayDrafts || typeof state.essayDrafts !== 'object') state.essayDrafts = {};
+  state.streak = loadJsonStorage(STORAGE_KEYS.STREAK, { count: 0, lastDate: '' });
 
   bindEvents();
+  applyPrefs();
+  setupReminderCheck();
   updateNavIndicator(state.activeTab);
   updateImportedUI();
 
   try {
-    const [chaptersRes, questionsRes, theoryRes] = await Promise.all([
+    const [chaptersRes, questionsRes, theoryRes, articlesRes] = await Promise.all([
       fetch('data/chapters.json'),
       fetch('data/questions.json'),
-      fetch('data/theory.json')
+      fetch('data/theory.json'),
+      fetch('data/articles.json').catch(() => null)
     ]);
+
     if (!chaptersRes.ok || !questionsRes.ok || !theoryRes.ok) {
       throw new Error('Không thể tải dữ liệu JSON.');
     }
@@ -1276,19 +1711,19 @@ async function init() {
     state.chaptersData = await chaptersRes.json();
     state.baseQuestions = await questionsRes.json();
     state.theoryList = await theoryRes.json();
+    state.articles = articlesRes && articlesRes.ok ? await articlesRes.json() : [];
 
     syncMergedQuestions();
     updateChapterFilterOptions();
     populateProvinceFilter();
-    renderQuestions();
+    renderDailyQuestion();
+    renderArticles();
     renderTheoryRoadmap();
     renderTheoryDetail();
+    renderQuestions();
   } catch (err) {
-    document.getElementById('practice-summary').textContent =
-      'Lỗi tải dữ liệu. Mở qua HTTP hoặc GitHub Pages.';
-    document.getElementById('question-list').innerHTML = `
-      <div class="empty-state">${escapeHtml(err.message)}</div>
-    `;
+    document.getElementById('practice-summary').textContent = 'Lỗi tải dữ liệu. Hãy mở qua GitHub Pages.';
+    document.getElementById('question-list').innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
   }
 }
 
