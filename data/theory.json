@@ -4,6 +4,13 @@
     "grade": 10,
     "chapterName": "Động học",
     "summary": "Nghiên cứu chuyển động cơ học (quãng đường, độ dịch chuyển, vận tốc, gia tốc) mà chưa xét đến nguyên nhân gây ra chuyển động.",
+    "videos": [],
+    "shortNotes": [
+      "Quãng đường $s$ là đại lượng vô hướng luôn không âm; độ dịch chuyển $\\vec{d}$ là đại lượng vectơ nối điểm đầu và điểm cuối.",
+      "Gia tốc $\\vec{a} = \\frac{\\Delta \\vec{v}}{\\Delta t}$ đặc trưng cho độ nhanh chậm của sự thay đổi vận tốc.",
+      "Trong chuyển động thẳng đều, đồ thị $d - t$ là đường thẳng; trong biến đổi đều, vận tốc biến đổi bậc nhất theo thời gian.",
+      "Sự rơi tự do là chuyển động thẳng nhanh dần đều theo phương thẳng đứng, bỏ qua lực cản không khí."
+    ],
     "formulas": [
       {
         "name": "Vận tốc tức thời và trung bình",
@@ -33,6 +40,13 @@
     "grade": 11,
     "chapterName": "Dao động",
     "summary": "Hệ thống các đại lượng đặc trưng của dao động điều hòa, mối liên hệ pha giữa li độ, vận tốc, gia tốc và bảo toàn cơ năng.",
+    "videos": [],
+    "shortNotes": [
+      "Dao động điều hòa có li độ biến thiên theo hàm sin hoặc cosin của thời gian: $x = A\\cos(\\omega t + \\varphi)$.",
+      "Vận tốc $v$ sớm pha $\\frac{\\pi}{2}$ so với li độ $x$; gia tốc $a = -\\omega^2 x$ luôn ngược pha với $x$ và hướng về vị trí cân bằng.",
+      "Cơ năng của dao động điều hòa lí tưởng được bảo toàn và tỉ lệ với bình phương biên độ $A^2$.",
+      "Hiện tượng cộng hưởng xảy ra khi tần số ngoại lực cưỡng bức bằng tần số dao động riêng của hệ."
+    ],
     "formulas": [
       {
         "name": "Phương trình li độ, vận tốc, gia tốc",
@@ -62,6 +76,13 @@
     "grade": 12,
     "chapterName": "Vật lí nhiệt",
     "summary": "Cấu trúc chất, nội năng, Định luật I nhiệt động lực học và các hằng số nhiệt dung riêng, nhiệt chuyển thể theo chương trình GDPT 2018.",
+    "videos": [],
+    "shortNotes": [
+      "Nội năng $U$ của vật là tổng động năng và thế năng tương tác của các phân tử cấu tạo nên vật.",
+      "Có hai cách làm biến đổi nội năng: thực hiện công ($A$) và truyền nhiệt ($Q$).",
+      "Trong suốt thời gian nóng chảy hoặc sôi ở áp suất không đổi, nhiệt độ của chất giữ nguyên không đổi.",
+      "Độ biến thiên nhiệt độ trên thang Celsius và thang Kelvin luôn bằng nhau: $\\Delta T(\\text{K}) = \\Delta t(^\\circ\\text{C})$."
+    ],
     "formulas": [
       {
         "name": "Định luật I nhiệt động lực học (quy ước dấu GDPT 2018)",
