@@ -2318,26 +2318,66 @@ function setAuthFeedback(elId, type, text) {
 }
 
 function setAuthModalMode(mode) {
-  authModalMode = mode === 'signup' ? 'signup' : 'login';
+  const allowed = ['login', 'signup', 'forgot', 'reset'];
+  authModalMode = allowed.includes(mode) ? mode : 'login';
+
+  const tabs = document.querySelector('.auth-tabs');
   const loginTab = document.getElementById('auth-tab-login');
   const signupTab = document.getElementById('auth-tab-signup');
+  const emailWrap = document.getElementById('modal-auth-email-wrap');
+  const pwWrap = document.getElementById('modal-auth-password-wrap');
+  const pwLabel = document.getElementById('modal-auth-password-label');
+  const forgotBtn = document.getElementById('btn-modal-forgot');
   const confirmWrap = document.getElementById('modal-auth-confirm-wrap');
   const submitBtn = document.getElementById('btn-modal-auth-submit');
+  const backBtn = document.getElementById('btn-modal-back-login');
   const pwInput = document.getElementById('modal-auth-password');
+  const titleEl = document.getElementById('auth-modal-title');
+  const subEl = document.getElementById('auth-modal-sub');
 
+  const isLogin = authModalMode === 'login';
+  const isSignup = authModalMode === 'signup';
+  const isForgot = authModalMode === 'forgot';
+  const isReset = authModalMode === 'reset';
+
+  if (tabs) tabs.hidden = isForgot || isReset;
   if (loginTab) {
-    const active = authModalMode === 'login';
-    loginTab.classList.toggle('is-active', active);
-    loginTab.setAttribute('aria-selected', String(active));
+    loginTab.classList.toggle('is-active', isLogin);
+    loginTab.setAttribute('aria-selected', String(isLogin));
   }
   if (signupTab) {
-    const active = authModalMode === 'signup';
-    signupTab.classList.toggle('is-active', active);
-    signupTab.setAttribute('aria-selected', String(active));
+    signupTab.classList.toggle('is-active', isSignup);
+    signupTab.setAttribute('aria-selected', String(isSignup));
   }
-  if (confirmWrap) confirmWrap.hidden = authModalMode !== 'signup';
-  if (submitBtn) submitBtn.textContent = authModalMode === 'signup' ? 'Tạo tài khoản' : 'Đăng nhập';
-  if (pwInput) pwInput.setAttribute('autocomplete', authModalMode === 'signup' ? 'new-password' : 'current-password');
+  if (emailWrap) emailWrap.hidden = isReset;
+  if (pwWrap) pwWrap.hidden = isForgot;
+  if (confirmWrap) confirmWrap.hidden = !(isSignup || isReset);
+  if (forgotBtn) forgotBtn.hidden = !isLogin;
+  if (backBtn) backBtn.hidden = !isForgot;
+
+  if (pwLabel) {
+    pwLabel.textContent = isReset ? 'Mật khẩu mới (tối thiểu 6 ký tự)' : 'Mật khẩu (tối thiểu 6 ký tự)';
+  }
+  if (pwInput) {
+    pwInput.setAttribute('autocomplete', (isSignup || isReset) ? 'new-password' : 'current-password');
+    if (isReset) pwInput.value = '';
+  }
+  if (submitBtn) {
+    if (isSignup) submitBtn.textContent = 'Tạo tài khoản';
+    else if (isForgot) submitBtn.textContent = 'Gửi link đặt lại mật khẩu';
+    else if (isReset) submitBtn.textContent = 'Lưu mật khẩu mới';
+    else submitBtn.textContent = 'Đăng nhập';
+  }
+  if (titleEl) {
+    if (isForgot) titleEl.textContent = 'Quên mật khẩu?';
+    else if (isReset) titleEl.textContent = 'Đặt mật khẩu mới';
+    else titleEl.textContent = 'Chào mừng đến với Vật Lý';
+  }
+  if (subEl) {
+    if (isForgot) subEl.textContent = 'Nhập email đã đăng ký để nhận link đặt lại mật khẩu.';
+    else if (isReset) subEl.textContent = 'Nhập mật khẩu mới cho tài khoản của bạn.';
+    else subEl.textContent = 'Đăng nhập để lưu tiến độ học và đồng bộ giữa các thiết bị.';
+  }
   setAuthFeedback('modal-auth-feedback', 'info', '');
 }
 
@@ -2692,6 +2732,97 @@ async function performSignUp(email, password, confirmPassword, feedbackElId, tri
   }
 }
 
+async function performForgotPassword(email, feedbackElId, triggerBtn) {
+  if (!hasCloudConfig()) {
+    setAuthFeedback(feedbackElId, 'error', 'Chưa kết nối Supabase nên chưa gửi được email đặt lại mật khẩu.');
+    return false;
+  }
+  const cleanEmail = String(email || '').trim();
+  if (!isValidEmail(cleanEmail)) {
+    setAuthFeedback(feedbackElId, 'error', 'Vui lòng nhập đúng email đã đăng ký.');
+    return false;
+  }
+  const origText = triggerBtn ? triggerBtn.textContent : '';
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Đang gửi email...';
+  }
+  setAuthFeedback(feedbackElId, 'info', 'Đang gửi link đặt lại mật khẩu...');
+  try {
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await state.cloudClient.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+    if (error) {
+      setAuthFeedback(feedbackElId, 'error', 'Không gửi được email: ' + translateAuthError(error));
+      return false;
+    }
+    setAuthFeedback(
+      feedbackElId,
+      'success',
+      'Đã gửi link đặt lại mật khẩu tới ' + cleanEmail + '. Hãy kiểm tra hộp thư (kể cả Spam) và bấm vào link để tạo mật khẩu mới.'
+    );
+    showToast('Đã gửi email đặt lại mật khẩu');
+    return true;
+  } catch (err) {
+    setAuthFeedback(feedbackElId, 'error', 'Không gửi được email: ' + translateAuthError(err));
+    return false;
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = origText;
+    }
+  }
+}
+
+async function performUpdatePassword(newPassword, confirmPassword, feedbackElId, triggerBtn) {
+  if (!hasCloudConfig()) {
+    setAuthFeedback(feedbackElId, 'error', 'Chưa kết nối Supabase.');
+    return false;
+  }
+  const pw = String(newPassword || '');
+  if (pw.length < 6) {
+    setAuthFeedback(feedbackElId, 'error', 'Mật khẩu mới phải có tối thiểu 6 ký tự.');
+    return false;
+  }
+  if (confirmPassword !== pw) {
+    setAuthFeedback(feedbackElId, 'error', 'Mật khẩu nhập lại không khớp.');
+    return false;
+  }
+  const origText = triggerBtn ? triggerBtn.textContent : '';
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Đang lưu...';
+  }
+  setAuthFeedback(feedbackElId, 'info', 'Đang cập nhật mật khẩu mới...');
+  try {
+    const { data, error } = await state.cloudClient.auth.updateUser({ password: pw });
+    if (error) {
+      setAuthFeedback(feedbackElId, 'error', 'Cập nhật thất bại: ' + translateAuthError(error));
+      return false;
+    }
+    if (data && data.user) state.cloudUser = data.user;
+    state.guestMode = false;
+    try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
+    // Dọn hash/query recovery khỏi thanh địa chỉ
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    await fetchUserRole();
+    updateCloudUI('Đã đổi mật khẩu thành công.');
+    setAuthFeedback(feedbackElId, 'success', 'Đổi mật khẩu thành công! Bạn đã đăng nhập.');
+    showToast('Đã đổi mật khẩu thành công!');
+    setTimeout(() => closeAuthModal(), 800);
+    return true;
+  } catch (err) {
+    setAuthFeedback(feedbackElId, 'error', 'Cập nhật thất bại: ' + translateAuthError(err));
+    return false;
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = origText;
+    }
+  }
+}
+
 function bindCloudAuthEvents() {
   // Modal events
   const tabLogin = document.getElementById('auth-tab-login');
@@ -2701,13 +2832,32 @@ function bindCloudAuthEvents() {
   const guestBtn = document.getElementById('btn-modal-guest');
   const openModalBtn = document.getElementById('btn-open-auth-modal');
 
+  const forgotModalBtn = document.getElementById('btn-modal-forgot');
+  const backLoginBtn = document.getElementById('btn-modal-back-login');
+  const settingsForgotBtn = document.getElementById('btn-auth-forgot');
+
   if (tabLogin) tabLogin.addEventListener('click', () => setAuthModalMode('login'));
   if (tabSignup) tabSignup.addEventListener('click', () => setAuthModalMode('signup'));
+  if (forgotModalBtn) {
+    forgotModalBtn.addEventListener('click', () => setAuthModalMode('forgot'));
+  }
+  if (backLoginBtn) {
+    backLoginBtn.addEventListener('click', () => setAuthModalMode('login'));
+  }
   if (guestBtn) guestBtn.addEventListener('click', () => enterGuestMode());
   if (openModalBtn) {
     openModalBtn.addEventListener('click', () => {
       closeSettingsDrawer();
       openAuthModal('login');
+    });
+  }
+  if (settingsForgotBtn) {
+    settingsForgotBtn.addEventListener('click', () => {
+      const sEmail = document.getElementById('auth-email');
+      const mEmail = document.getElementById('modal-auth-email');
+      closeSettingsDrawer();
+      openAuthModal('forgot');
+      if (sEmail && mEmail && sEmail.value) mEmail.value = sEmail.value;
     });
   }
 
@@ -2719,6 +2869,11 @@ function bindCloudAuthEvents() {
       if (authModalMode === 'signup') {
         const confirmPw = document.getElementById('modal-auth-password-confirm').value;
         await performSignUp(email, password, confirmPw, 'modal-auth-feedback', modalSubmit);
+      } else if (authModalMode === 'forgot') {
+        await performForgotPassword(email, 'modal-auth-feedback', modalSubmit);
+      } else if (authModalMode === 'reset') {
+        const confirmPw = document.getElementById('modal-auth-password-confirm').value;
+        await performUpdatePassword(password, confirmPw, 'modal-auth-feedback', modalSubmit);
       } else {
         await performSignIn(email, password, 'modal-auth-feedback', modalSubmit);
       }
@@ -2789,6 +2944,22 @@ async function initCloudAuth() {
 
   const { url, key } = getNormalizedCloudConfig();
   state.cloudClient = window.supabase.createClient(url, key);
+
+  let isRecoveryLink = false;
+  try {
+    const hash = window.location.hash || '';
+    const search = window.location.search || '';
+    isRecoveryLink = hash.includes('type=recovery') || search.includes('type=recovery');
+  } catch {}
+
+  if (state.cloudClient.auth && typeof state.cloudClient.auth.onAuthStateChange === 'function') {
+    state.cloudClient.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        openAuthModal('reset');
+      }
+    });
+  }
+
   try {
     const { data } = await state.cloudClient.auth.getSession();
     state.cloudUser = data && data.session ? data.session.user : null;
@@ -2806,7 +2977,9 @@ async function initCloudAuth() {
   }
 
   updateCloudUI();
-  if (!state.cloudUser && !state.guestMode) {
+  if (isRecoveryLink) {
+    openAuthModal('reset');
+  } else if (!state.cloudUser && !state.guestMode) {
     openAuthModal('login');
   }
 }
