@@ -259,6 +259,9 @@ function loadJsonStorage(key, fallback) {
 }
 
 function saveJsonStorage(key, val) {
+  if (state.guestMode && !state.cloudUser) {
+    return; // Chế độ khách: không lưu dữ liệu xuống thiết bị
+  }
   try {
     localStorage.setItem(key, JSON.stringify(val));
   } catch {
@@ -2266,9 +2269,115 @@ function bindEvents() {
 /* ==========================================================================
    Supabase Online/Offline Hybrid Sync + Auth + Admin Role Separation
    ========================================================================== */
-function hasCloudConfig() {
+const GUEST_SESSION_KEY = 'vatly_guest_mode_session';
+let authModalMode = 'login';
+
+function getNormalizedCloudConfig() {
   const cfg = window.VATLY_CLOUD_CONFIG;
-  return Boolean(cfg && cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase && typeof window.supabase.createClient === 'function');
+  if (!cfg || typeof cfg !== 'object') return { url: '', key: '' };
+  const rawUrl = String(cfg.supabaseUrl || '').trim();
+  const cleanUrl = rawUrl.replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+  const cleanKey = String(cfg.supabaseAnonKey || '').trim();
+  return { url: cleanUrl, key: cleanKey };
+}
+
+function hasCloudConfig() {
+  const { url, key } = getNormalizedCloudConfig();
+  return Boolean(url && key && window.supabase && typeof window.supabase.createClient === 'function');
+}
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function translateAuthError(err) {
+  const msg = String((err && err.message) || err || '').trim();
+  const low = msg.toLowerCase();
+  if (low.includes('invalid login credentials')) return 'Sai email hoặc mật khẩu. Hãy kiểm tra lại.';
+  if (low.includes('email not confirmed')) return 'Email chưa được xác nhận. Hãy mở hộp thư (kể cả Spam) và bấm link xác nhận.';
+  if (low.includes('user already registered')) return 'Email này đã được đăng ký. Hãy chuyển sang tab Đăng nhập.';
+  if (low.includes('password should be at least')) return 'Mật khẩu phải có tối thiểu 6 ký tự.';
+  if (low.includes('rate limit') || low.includes('too many requests')) return 'Bạn thao tác hơi nhanh. Vui lòng đợi ít phút rồi thử lại.';
+  if (low.includes('invalid api key') || low.includes('api key')) return 'Publishable key trong supabase-config.js chưa đúng.';
+  if (low.includes('failed to fetch') || low.includes('network')) return 'Không kết nối được máy chủ Supabase. Kiểm tra mạng hoặc API URL.';
+  return msg || 'Có lỗi xảy ra, vui lòng thử lại.';
+}
+
+function setAuthFeedback(elId, type, text) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!text) {
+    el.hidden = true;
+    el.textContent = '';
+    el.className = 'auth-feedback';
+    return;
+  }
+  el.hidden = false;
+  el.textContent = text;
+  el.className = `auth-feedback is-${type || 'info'}`;
+}
+
+function setAuthModalMode(mode) {
+  authModalMode = mode === 'signup' ? 'signup' : 'login';
+  const loginTab = document.getElementById('auth-tab-login');
+  const signupTab = document.getElementById('auth-tab-signup');
+  const confirmWrap = document.getElementById('modal-auth-confirm-wrap');
+  const submitBtn = document.getElementById('btn-modal-auth-submit');
+  const pwInput = document.getElementById('modal-auth-password');
+
+  if (loginTab) {
+    const active = authModalMode === 'login';
+    loginTab.classList.toggle('is-active', active);
+    loginTab.setAttribute('aria-selected', String(active));
+  }
+  if (signupTab) {
+    const active = authModalMode === 'signup';
+    signupTab.classList.toggle('is-active', active);
+    signupTab.setAttribute('aria-selected', String(active));
+  }
+  if (confirmWrap) confirmWrap.hidden = authModalMode !== 'signup';
+  if (submitBtn) submitBtn.textContent = authModalMode === 'signup' ? 'Tạo tài khoản' : 'Đăng nhập';
+  if (pwInput) pwInput.setAttribute('autocomplete', authModalMode === 'signup' ? 'new-password' : 'current-password');
+  setAuthFeedback('modal-auth-feedback', 'info', '');
+}
+
+function openAuthModal(mode) {
+  const backdrop = document.getElementById('auth-modal-backdrop');
+  const modal = document.getElementById('auth-modal');
+  if (!backdrop || !modal) return;
+  setAuthModalMode(mode || 'login');
+  backdrop.hidden = false;
+  modal.hidden = false;
+  if (!hasCloudConfig()) {
+    setAuthFeedback(
+      'modal-auth-feedback',
+      'error',
+      'Chưa kết nối Supabase (supabase-config.js còn trống hoặc SDK chưa tải được). Bạn có thể chọn "Dùng chế độ khách (không lưu dữ liệu)" bên dưới.'
+    );
+  }
+  const emailEl = document.getElementById('modal-auth-email');
+  if (emailEl) setTimeout(() => emailEl.focus(), 60);
+}
+
+function closeAuthModal() {
+  const backdrop = document.getElementById('auth-modal-backdrop');
+  const modal = document.getElementById('auth-modal');
+  if (backdrop) backdrop.hidden = true;
+  if (modal) modal.hidden = true;
+}
+
+function enterGuestMode() {
+  state.guestMode = true;
+  state.cloudUser = null;
+  state.cloudRole = 'guest';
+  try {
+    sessionStorage.setItem(GUEST_SESSION_KEY, '1');
+  } catch {
+    // Bỏ qua nếu sessionStorage bị chặn
+  }
+  closeAuthModal();
+  updateCloudUI('Đang ở chế độ khách — dữ liệu phiên này sẽ không được lưu trữ.');
+  showToast('Đã vào chế độ khách (không lưu dữ liệu)');
 }
 
 function updateCloudUI(msgOverride) {
@@ -2282,9 +2391,10 @@ function updateCloudUI(msgOverride) {
   if (!badge || !statusEl || !outBox || !inBox) return;
 
   if (!hasCloudConfig()) {
-    badge.textContent = 'Offline';
-    statusEl.textContent = 'Chế độ ngoại tuyến — cấu hình supabase-config.js để bật đồng bộ tài khoản.';
-    outBox.hidden = true;
+    badge.textContent = state.guestMode ? 'Khách' : 'Offline';
+    badge.dataset.status = '';
+    statusEl.textContent = msgOverride || 'Chưa cấu hình supabase-config.js — chưa thể đăng nhập trực tuyến.';
+    outBox.hidden = false;
     inBox.hidden = true;
     if (adminGrp) adminGrp.hidden = true;
     return;
@@ -2304,9 +2414,11 @@ function updateCloudUI(msgOverride) {
   } else {
     outBox.hidden = false;
     inBox.hidden = true;
-    badge.textContent = 'Offline';
+    badge.textContent = state.guestMode ? 'Khách' : 'Chưa đăng nhập';
     badge.dataset.status = '';
-    statusEl.textContent = msgOverride || 'Chưa đăng nhập — tiến độ lưu cục bộ trên máy này.';
+    statusEl.textContent = msgOverride || (state.guestMode
+      ? 'Đang ở chế độ khách — dữ liệu sẽ không được lưu trữ.'
+      : 'Chưa đăng nhập — bấm "Mở bảng đăng nhập / tạo tài khoản" hoặc đăng nhập bên dưới.');
     if (adminGrp) adminGrp.hidden = true;
   }
 }
@@ -2393,7 +2505,6 @@ async function pullAndMergeCloudProgress() {
     }
 
     saveJsonStorage(STORAGE_KEYS.LEARNED_LESSONS, Array.from(state.learnedLessons));
-      scheduleCloudSync();
     saveJsonStorage(STORAGE_KEYS.GRADED_IDS, Array.from(state.gradedIds));
     saveJsonStorage(STORAGE_KEYS.REVIEW_IDS, Array.from(state.reviewIds));
     saveJsonStorage(STORAGE_KEYS.READ_ARTICLES, Array.from(state.readArticles));
@@ -2442,7 +2553,179 @@ async function pullCloudContent() {
   }
 }
 
+async function performSignIn(email, password, feedbackElId, triggerBtn) {
+  if (!hasCloudConfig()) {
+    const msg = 'Chưa cấu hình supabase-config.js nên không thể đăng nhập. Hãy dán API URL và Publishable key vào file supabase-config.js.';
+    setAuthFeedback(feedbackElId, 'error', msg);
+    showToast(msg);
+    return false;
+  }
+  const cleanEmail = String(email || '').trim();
+  const cleanPassword = String(password || '');
+  if (!isValidEmail(cleanEmail)) {
+    setAuthFeedback(feedbackElId, 'error', 'Email chưa đúng định dạng.');
+    return false;
+  }
+  if (cleanPassword.length < 6) {
+    setAuthFeedback(feedbackElId, 'error', 'Mật khẩu phải có tối thiểu 6 ký tự.');
+    return false;
+  }
+
+  const origText = triggerBtn ? triggerBtn.textContent : '';
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Đang đăng nhập...';
+  }
+  setAuthFeedback(feedbackElId, 'info', 'Đang kiểm tra tài khoản...');
+
+  try {
+    const { data, error } = await state.cloudClient.auth.signInWithPassword({
+      email: cleanEmail,
+      password: cleanPassword
+    });
+    if (error) {
+      const viErr = translateAuthError(error);
+      setAuthFeedback(feedbackElId, 'error', 'Đăng nhập thất bại: ' + viErr);
+      showToast('Đăng nhập thất bại');
+      return false;
+    }
+
+    state.cloudUser = data.user;
+    state.guestMode = false;
+    try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
+    await fetchUserRole();
+    await pullAndMergeCloudProgress();
+    updateCloudUI();
+    setAuthFeedback(feedbackElId, 'success', 'Đăng nhập thành công! Đã đồng bộ tiến độ.');
+    showToast('Đăng nhập thành công & đã đồng bộ tiến độ');
+    setTimeout(() => closeAuthModal(), 450);
+    return true;
+  } catch (err) {
+    const viErr = translateAuthError(err);
+    setAuthFeedback(feedbackElId, 'error', 'Đăng nhập thất bại: ' + viErr);
+    return false;
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = origText;
+    }
+  }
+}
+
+async function performSignUp(email, password, confirmPassword, feedbackElId, triggerBtn) {
+  if (!hasCloudConfig()) {
+    const msg = 'Chưa cấu hình supabase-config.js nên chưa thể tạo tài khoản. Hãy dán API URL và Publishable key vào file supabase-config.js.';
+    setAuthFeedback(feedbackElId, 'error', msg);
+    showToast(msg);
+    return false;
+  }
+  const cleanEmail = String(email || '').trim();
+  const cleanPassword = String(password || '');
+  if (!isValidEmail(cleanEmail)) {
+    setAuthFeedback(feedbackElId, 'error', 'Email chưa đúng định dạng.');
+    return false;
+  }
+  if (cleanPassword.length < 6) {
+    setAuthFeedback(feedbackElId, 'error', 'Mật khẩu phải có tối thiểu 6 ký tự.');
+    return false;
+  }
+  if (confirmPassword !== null && confirmPassword !== cleanPassword) {
+    setAuthFeedback(feedbackElId, 'error', 'Mật khẩu nhập lại không khớp.');
+    return false;
+  }
+
+  const origText = triggerBtn ? triggerBtn.textContent : '';
+  if (triggerBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.textContent = 'Đang tạo tài khoản...';
+  }
+  setAuthFeedback(feedbackElId, 'info', 'Đang gửi yêu cầu tạo tài khoản...');
+
+  try {
+    const { data, error } = await state.cloudClient.auth.signUp({
+      email: cleanEmail,
+      password: cleanPassword,
+      options: { data: { display_name: state.prefs.nickname || '' } }
+    });
+    if (error) {
+      const viErr = translateAuthError(error);
+      setAuthFeedback(feedbackElId, 'error', 'Tạo tài khoản thất bại: ' + viErr);
+      showToast('Tạo tài khoản thất bại');
+      return false;
+    }
+
+    // Supabase trả về identities rỗng nếu email đã tồn tại (khi bật Confirm Email)
+    if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      setAuthFeedback(feedbackElId, 'error', 'Email này đã được đăng ký trước đó. Hãy chuyển sang tab Đăng nhập.');
+      return false;
+    }
+
+    if (data && data.session && data.user) {
+      state.cloudUser = data.user;
+      state.guestMode = false;
+      try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
+      await fetchUserRole();
+      await pullAndMergeCloudProgress();
+      updateCloudUI();
+      setAuthFeedback(feedbackElId, 'success', 'Tạo tài khoản thành công! Bạn đã được đăng nhập luôn.');
+      showToast('Tạo tài khoản & đăng nhập thành công!');
+      setTimeout(() => closeAuthModal(), 700);
+      return true;
+    }
+
+    setAuthFeedback(
+      feedbackElId,
+      'success',
+      'Đã tạo tài khoản thành công! Vui lòng mở email ' + cleanEmail + ' (kiểm tra cả mục Spam/Quảng cáo) và bấm link xác nhận, sau đó quay lại Đăng nhập.'
+    );
+    showToast('Đã tạo tài khoản! Hãy xác nhận email.');
+    return true;
+  } catch (err) {
+    const viErr = translateAuthError(err);
+    setAuthFeedback(feedbackElId, 'error', 'Tạo tài khoản thất bại: ' + viErr);
+    return false;
+  } finally {
+    if (triggerBtn) {
+      triggerBtn.disabled = false;
+      triggerBtn.textContent = origText;
+    }
+  }
+}
+
 function bindCloudAuthEvents() {
+  // Modal events
+  const tabLogin = document.getElementById('auth-tab-login');
+  const tabSignup = document.getElementById('auth-tab-signup');
+  const modalForm = document.getElementById('auth-modal-form');
+  const modalSubmit = document.getElementById('btn-modal-auth-submit');
+  const guestBtn = document.getElementById('btn-modal-guest');
+  const openModalBtn = document.getElementById('btn-open-auth-modal');
+
+  if (tabLogin) tabLogin.addEventListener('click', () => setAuthModalMode('login'));
+  if (tabSignup) tabSignup.addEventListener('click', () => setAuthModalMode('signup'));
+  if (guestBtn) guestBtn.addEventListener('click', () => enterGuestMode());
+  if (openModalBtn) {
+    openModalBtn.addEventListener('click', () => {
+      closeSettingsDrawer();
+      openAuthModal('login');
+    });
+  }
+
+  if (modalForm) {
+    modalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('modal-auth-email').value;
+      const password = document.getElementById('modal-auth-password').value;
+      if (authModalMode === 'signup') {
+        const confirmPw = document.getElementById('modal-auth-password-confirm').value;
+        await performSignUp(email, password, confirmPw, 'modal-auth-feedback', modalSubmit);
+      } else {
+        await performSignIn(email, password, 'modal-auth-feedback', modalSubmit);
+      }
+    });
+  }
+
+  // Settings drawer auth events
   const loginBtn = document.getElementById('btn-auth-login');
   const signupBtn = document.getElementById('btn-auth-signup');
   const logoutBtn = document.getElementById('btn-auth-logout');
@@ -2450,56 +2733,33 @@ function bindCloudAuthEvents() {
 
   if (loginBtn) {
     loginBtn.addEventListener('click', async () => {
-      if (!state.cloudClient) return;
-      const email = (document.getElementById('auth-email').value || '').trim();
-      const password = document.getElementById('auth-password').value || '';
-      if (!email || password.length < 6) {
-        showToast('Nhập email và mật khẩu (tối thiểu 6 ký tự)');
-        return;
-      }
-      const { data, error } = await state.cloudClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        showToast('Đăng nhập thất bại: ' + error.message);
-        return;
-      }
-      state.cloudUser = data.user;
-      await fetchUserRole();
-      await pullAndMergeCloudProgress();
-      updateCloudUI();
-      showToast('Đăng nhập thành công & đã đồng bộ tiến độ');
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      await performSignIn(email, password, 'cloud-auth-feedback', loginBtn);
     });
   }
 
   if (signupBtn) {
     signupBtn.addEventListener('click', async () => {
-      if (!state.cloudClient) return;
-      const email = (document.getElementById('auth-email').value || '').trim();
-      const password = document.getElementById('auth-password').value || '';
-      if (!email || password.length < 6) {
-        showToast('Nhập email và mật khẩu (tối thiểu 6 ký tự)');
-        return;
-      }
-      const { error } = await state.cloudClient.auth.signUp({
-        email,
-        password,
-        options: { data: { display_name: state.prefs.nickname || '' } }
-      });
-      if (error) {
-        showToast('Tạo tài khoản thất bại: ' + error.message);
-        return;
-      }
-      showToast('Đã tạo tài khoản! Kiểm tra email xác nhận nếu hệ thống yêu cầu.');
+      const email = document.getElementById('auth-email').value;
+      const password = document.getElementById('auth-password').value;
+      await performSignUp(email, password, null, 'cloud-auth-feedback', signupBtn);
     });
   }
 
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async () => {
-      if (!state.cloudClient) return;
-      await state.cloudClient.auth.signOut();
+      if (state.cloudClient) {
+        try { await state.cloudClient.auth.signOut(); } catch {}
+      }
       state.cloudUser = null;
       state.cloudRole = 'guest';
+      state.guestMode = false;
+      try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
+      setAuthFeedback('cloud-auth-feedback', 'info', 'Đã đăng xuất khỏi tài khoản.');
       updateCloudUI();
-      showToast('Đã đăng xuất (vẫn giữ bản lưu cục bộ)');
+      showToast('Đã đăng xuất');
+      openAuthModal('login');
     });
   }
 
@@ -2514,24 +2774,41 @@ function bindCloudAuthEvents() {
 
 async function initCloudAuth() {
   bindCloudAuthEvents();
+
+  let rememberedGuest = false;
+  try {
+    rememberedGuest = sessionStorage.getItem(GUEST_SESSION_KEY) === '1';
+  } catch {}
+
   if (!hasCloudConfig()) {
+    state.guestMode = rememberedGuest;
     updateCloudUI();
+    if (!rememberedGuest) openAuthModal('login');
     return;
   }
-  const cfg = window.VATLY_CLOUD_CONFIG;
-  state.cloudClient = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+
+  const { url, key } = getNormalizedCloudConfig();
+  state.cloudClient = window.supabase.createClient(url, key);
   try {
     const { data } = await state.cloudClient.auth.getSession();
     state.cloudUser = data && data.session ? data.session.user : null;
     if (state.cloudUser) {
+      state.guestMode = false;
+      try { sessionStorage.removeItem(GUEST_SESSION_KEY); } catch {}
       await fetchUserRole();
       await pullAndMergeCloudProgress();
+    } else if (rememberedGuest) {
+      state.guestMode = true;
     }
     await pullCloudContent();
   } catch {
-    // Ngoại tuyến vẫn chạy bình thường
+    // Ngoại tuyến vẫn chạy được chế độ khách
   }
+
   updateCloudUI();
+  if (!state.cloudUser && !state.guestMode) {
+    openAuthModal('login');
+  }
 }
 
 async function init() {
