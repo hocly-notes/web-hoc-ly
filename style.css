@@ -2096,3 +2096,244 @@ body.reduce-motion *::after {
     justify-content: flex-start;
   }
 }
+
+/* ==========================================================================
+   Unified single-row Practice toolbar
+   ========================================================================== */
+.unified-practice-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e6e2d8);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+.track-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--accent);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 7px 28px 7px 12px;
+  cursor: pointer;
+  line-height: 1.2;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.track-select:hover {
+  opacity: 0.92;
+}
+.track-select option {
+  background: var(--surface, #ffffff);
+  color: var(--text, #111827);
+  font-weight: 500;
+}
+[data-theme="dark"] .track-select {
+  background-color: #2563eb;
+  border-color: #2563eb;
+}
+.filter-section-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-section-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  min-width: 66px;
+}
+.unified-filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 640px) {
+  .unified-practice-bar {
+    gap: 8px;
+    padding: 8px;
+  }
+  .unified-practice-bar .control-bar-left {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .track-select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .unified-practice-bar .control-bar-right {
+    width: 100%;
+    display: flex;
+    justify-content: stretch;
+  }
+  .unified-practice-bar .segmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .filter-section-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .unified-filter-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .unified-filter-actions .review-actions {
+    justify-content: flex-end;
+  }
+}
+
+/* ==========================================================================
+   v5: Thanh loading tiến độ trực quan, Bài học hôm nay & nhãn Bài đọc
+   ========================================================================== */
+.progress-loading-card {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 14%, transparent);
+}
+.progress-loading-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.progress-loading-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.progress-loading-pct {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+[data-theme="dark"] .progress-loading-pct {
+  color: #93c5fd;
+}
+.progress-loading-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg-soft, #e5e7eb));
+  overflow: hidden;
+}
+[data-theme="dark"] .progress-loading-track {
+  background: rgba(255, 255, 255, 0.12);
+}
+.progress-loading-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #3b82f6));
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+}
+[data-theme="dark"] .progress-loading-fill {
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+}
+
+.daily-lesson-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.daily-lesson-top .card-kicker {
+  margin: 0;
+}
+.daily-lesson-title {
+  font-size: 1.04rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  margin: 4px 0 6px;
+}
+.lesson-status-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  white-space: nowrap;
+}
+.lesson-status-pill[data-status="in_progress"] {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+.lesson-status-pill[data-status="next"] {
+  background: #dbeafe;
+  color: #1e40af;
+  border-color: #bfdbfe;
+}
+[data-theme="dark"] .lesson-status-pill {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.35);
+}
+[data-theme="dark"] .lesson-status-pill[data-status="in_progress"] {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.article-badge-new {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e3a8a;
+  flex-shrink: 0;
+}
+.article-badge-read {
+  font-size: 0.7rem;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 12%, transparent);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.article-card.is-read {
+  opacity: 0.82;
+}
+[data-theme="dark"] .article-badge-new {
+  background: rgba(59, 130, 246, 0.22);
+  color: #93c5fd;
+}

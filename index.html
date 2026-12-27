@@ -66,13 +66,13 @@
             </div>
           </div>
 
-          <div class="mini-progress" id="home-progress-wrap">
-            <div class="mini-progress-head">
-              <span id="home-progress-lessons">0% bài đã học</span>
-              <span id="home-progress-questions">0 / 0 câu đúng</span>
+          <div class="progress-loading-card" id="home-progress-wrap">
+            <div class="progress-loading-head">
+              <span class="progress-loading-title" id="home-progress-lessons">Tiến độ học (0/0 bài)</span>
+              <span class="progress-loading-pct" id="home-progress-pct">0%</span>
             </div>
-            <div class="mini-progress-track">
-              <div class="mini-progress-bar" id="home-progress-bar" style="width: 0%;"></div>
+            <div class="progress-loading-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="home-progress-track">
+              <div class="progress-loading-fill" id="home-progress-bar" style="width: 0%;"></div>
             </div>
           </div>
 
@@ -83,12 +83,16 @@
           </div>
         </div>
 
-        <!-- Câu hỏi hôm nay -->
-        <div class="card" id="daily-question-card">
-          <div class="card-kicker" data-i18n="dailyTitle">Câu hỏi hôm nay</div>
+        <!-- Bài học hôm nay (nối tiếp bài đang học dở hoặc bài kế tiếp) -->
+        <div class="card" id="daily-lesson-card">
+          <div class="daily-lesson-top">
+            <div class="card-kicker" data-i18n="dailyTitle">Bài học hôm nay</div>
+            <span class="lesson-status-pill" id="daily-lesson-status">Bắt đầu</span>
+          </div>
           <div class="daily-meta" id="daily-meta"></div>
-          <div class="daily-excerpt" id="daily-excerpt">Đang tải...</div>
-          <button type="button" class="btn btn-surface btn-sm" id="btn-do-daily" data-i18n="dailyBtn">Làm ngay →</button>
+          <div class="daily-lesson-title" id="daily-lesson-title">Đang tải...</div>
+          <div class="daily-excerpt" id="daily-excerpt"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-do-daily" data-i18n="dailyBtn">Học tiếp →</button>
         </div>
       </div>
 
@@ -124,52 +128,23 @@
 
     <!-- TAB 3: LUYỆN TẬP -->
     <section id="tab-practice" class="tab-panel" aria-labelledby="nav-practice" hidden>
-      <!-- 4 chế độ phân khu luyện tập -->
-      <div class="track-tabs-scroll">
-        <div class="track-tabs" role="group" aria-label="Chế độ luyện tập">
-          <button type="button" class="track-btn is-active" data-track="bai_hoc" data-i18n="trackLesson">Ôn tập bài học</button>
-          <button type="button" class="track-btn" data-track="tong_chuong" data-i18n="trackChapter">Ôn tập tổng chương</button>
-          <button type="button" class="track-btn" data-track="exam" data-i18n="trackExam">Giữa kì / Cuối kì</button>
-          <button type="button" class="track-btn" data-track="hsg" data-i18n="trackHsg">Học sinh giỏi</button>
-        </div>
-      </div>
-
-      <!-- Chọn nhanh Giữa kì / Cuối kì khi ở phân khu exam -->
-      <div id="exam-subfilter" class="exam-subfilter" hidden>
-        <button type="button" class="mode-pill is-active" data-exam-sub="all">Tất cả kì thi</button>
-        <button type="button" class="mode-pill" data-exam-sub="giua_ki">Giữa kì</button>
-        <button type="button" class="mode-pill" data-exam-sub="cuoi_ki">Cuối kì</button>
-      </div>
-
-      <!-- Khu vực Ôn tập nhanh -->
-      <div class="review-bar" id="review-bar">
-        <div class="review-pills" role="group" aria-label="Lọc trạng thái ôn tập">
-          <button type="button" class="mode-pill is-active" data-status-filter="all">Tất cả</button>
-          <button type="button" class="mode-pill" data-status-filter="review">Ôn lại (<span class="review-count-val">0</span>)</button>
-          <button type="button" class="mode-pill" data-status-filter="unseen">Chưa làm (<span id="unseen-count-val">0</span>)</button>
-          <button type="button" class="mode-pill" data-status-filter="wrong">Làm sai (<span id="wrong-count-val">0</span>)</button>
-        </div>
-        <div class="review-actions">
-          <button type="button" id="btn-retry-wrong" class="btn btn-surface btn-sm" hidden>Làm lại câu sai</button>
-          <button type="button" id="btn-shuffle-questions" class="btn btn-surface btn-sm" aria-pressed="false">Xáo trộn câu</button>
-        </div>
-      </div>
-
-      <!-- Thanh điều khiển Bộ lọc gập/mở trên cả desktop và mobile -->
+      <!-- 1 thanh công cụ duy nhất (gọn trên cả máy tính và điện thoại) -->
       <div class="control-bar-wrap" id="filter-wrap">
-        <div class="control-bar">
+        <div class="control-bar unified-practice-bar">
           <div class="control-bar-left">
+            <select id="track-select" class="track-select" aria-label="Chế độ luyện tập">
+              <option value="bai_hoc">Ôn tập bài học</option>
+              <option value="tong_chuong">Ôn tập tổng chương</option>
+              <option value="exam">Giữa kì / Cuối kì</option>
+              <option value="hsg">Học sinh giỏi</option>
+            </select>
+
             <button type="button" id="btn-toggle-filters" class="btn btn-surface btn-sm" aria-expanded="false" aria-controls="filter-collapse">
               <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path d="M3 5h14M6 10h8M8.5 15h3" stroke-linecap="round" />
               </svg>
               <span data-i18n="btnFilter">Bộ lọc</span>
               <span id="active-filter-badge" class="count-chip" hidden>0</span>
-            </button>
-
-            <button type="button" id="btn-review-toggle" class="btn btn-surface btn-sm" aria-pressed="false">
-              <span class="dot-amber" aria-hidden="true"></span>
-              <span><span data-i18n="btnReview">Ôn lại</span> (<span class="review-count-val">0</span>)</span>
             </button>
 
             <button type="button" id="active-filter-summary" class="filter-summary-text" hidden></button>
@@ -186,6 +161,27 @@
         <div id="filter-collapse" class="collapse-shell" aria-hidden="true">
           <div class="collapse-inner">
             <div class="filter-panel">
+              <!-- Trạng thái ôn tập -->
+              <div class="filter-section-row">
+                <span class="filter-section-label">Trạng thái</span>
+                <div class="review-pills" role="group" aria-label="Lọc trạng thái ôn tập">
+                  <button type="button" class="mode-pill is-active" data-status-filter="all">Tất cả</button>
+                  <button type="button" class="mode-pill" data-status-filter="review">Ôn lại (<span class="review-count-val">0</span>)</button>
+                  <button type="button" class="mode-pill" data-status-filter="unseen">Chưa làm (<span id="unseen-count-val">0</span>)</button>
+                  <button type="button" class="mode-pill" data-status-filter="wrong">Làm sai (<span id="wrong-count-val">0</span>)</button>
+                </div>
+              </div>
+
+              <!-- Chọn nhanh Giữa kì / Cuối kì (hiện khi chọn chế độ exam) -->
+              <div id="exam-subfilter" class="filter-section-row" hidden>
+                <span class="filter-section-label">Kì thi</span>
+                <div class="review-pills" role="group" aria-label="Chọn kì thi">
+                  <button type="button" class="mode-pill is-active" data-exam-sub="all">Tất cả kì thi</button>
+                  <button type="button" class="mode-pill" data-exam-sub="giua_ki">Giữa kì</button>
+                  <button type="button" class="mode-pill" data-exam-sub="cuoi_ki">Cuối kì</button>
+                </div>
+              </div>
+
               <div class="filter-grid">
                 <div class="filter-field">
                   <label for="filter-grade">Khối lớp</label>
@@ -237,15 +233,20 @@
                 </div>
               </div>
 
-              <div class="filter-actions">
-                <button type="button" id="btn-reset-filters" class="btn btn-ghost btn-sm" data-i18n="btnReset">Đặt lại</button>
-                <button type="button" id="btn-close-filters" class="btn btn-primary btn-sm" data-i18n="btnApply">Áp dụng</button>
+              <div class="filter-actions unified-filter-actions">
+                <div class="review-actions">
+                  <button type="button" id="btn-shuffle-questions" class="btn btn-surface btn-sm" aria-pressed="false">Xáo trộn câu</button>
+                  <button type="button" id="btn-retry-wrong" class="btn btn-surface btn-sm" hidden>Làm lại câu sai</button>
+                </div>
+                <div class="review-actions">
+                  <button type="button" id="btn-reset-filters" class="btn btn-ghost btn-sm" data-i18n="btnReset">Đặt lại</button>
+                  <button type="button" id="btn-close-filters" class="btn btn-primary btn-sm" data-i18n="btnApply">Áp dụng</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-
       <div class="practice-bar">
         <div id="practice-summary" class="practice-summary">Đang tải...</div>
         <div class="practice-bar-actions" id="mcq-global-actions" hidden>
@@ -338,6 +339,10 @@
         <div class="toolbar-row" style="margin-bottom: 8px;">
           <button type="button" class="btn btn-primary btn-sm" id="btn-open-import-modal" data-i18n="btnOpenImport">Mở trình nạp đề (.json)</button>
           <button type="button" class="btn btn-surface btn-sm" id="btn-export-json" data-i18n="btnExportAll">Xuất JSON tổng</button>
+          <label for="input-import-articles" class="btn btn-surface btn-sm file-upload-label">
+            Nhập bài đọc (.json)
+            <input type="file" id="input-import-articles" accept=".json,application/json" hidden />
+          </label>
         </div>
         <div class="setting-hint">
           Đang có <strong id="imported-count">0</strong> câu tự nạp lưu cục bộ.
